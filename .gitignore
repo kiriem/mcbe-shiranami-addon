@@ -1,0 +1,22 @@
+# Local history and intermediate renders
+/archive/
+/build/
+*.bundle
+
+# Only ship the two current Bedrock editions
+*.mcpack
+*.mcaddon
+!/dist/Realship-Joint-v2.7.1.mcaddon
+!/dist/Realship-Joint-Surface-v2.7.0.mcaddon
+
+# Python, editors and local configuration
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+._*
