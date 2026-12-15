@@ -299,9 +299,10 @@ def faired_jet(k,y,w,rear,base,trim):
         b(0,y+.178,z,.778-.496*f,.52-.362*f,(rear*.743-.403)/9,trim)
     length=2.354 if small else 1.662
     mat='amber' if single else 'wind'
-    for j in range(12):
-        t=(j+.5)/12;factor=sin(pi*t)**.52
-        b(0,y+.174,-.731+t*length,.421+.327*factor,.203+factor*.479,length/12,mat,up='bronze' if single else 'glass')
+    from aviation import shell
+    shell([(-.731+t*length,.34*f,y+.235,y+.308+.565*f)
+           for t,f in [(0,.17),(.15,.688),(.38,.998),(.58,.983),(.82,.756),(1,.229)]],
+          'bronze' if single else 'glass',12,lower=trim)
     for s in (-1,1):
         b(s*.362,y+.268,.01 if not small else .441,.051,.111,length*.738,'lead')
         beam((s*.24,y+.478,-.643),(s*.24,y+.837,-.278),.039,trim)
@@ -516,4 +517,5 @@ def legacy(rp):
     for k in ['kuroshio','shiranami','asahi','hayate']:extra(k,False)
     with a.fresh_atlas():
         a.textures();a.raptor_paint()
-        for k in ['f22','sh60k','p1']:extra(k,True)
+        rp['models/entity/f22.geo.json']=a.f22()
+        extra('f22',True)

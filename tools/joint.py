@@ -1,7 +1,7 @@
 """Build combined Bedrock packs from source templates and Joint scripts."""
-import io,json,hashlib,subprocess
+import io,json,hashlib
 from copy import deepcopy
-import numpy as np
+import motors, aviation
 from PIL import Image,ImageDraw
 from project import (ROOT, SCRIPTS, DIST, CACHE, VERSIONS, archive, release_path,
                      templates, surface_variant)
@@ -31,7 +31,7 @@ def parking(e):
             events['realship:'+ev]['remove']['component_groups'].append('realship:released')
 
 def entity(bp,k):
-    jet=k in ('f15j','f35b','blue')
+    jet=k in ('f15j','f35b','blue','c2')
     src='f22' if jet else 'sh60k' if k in AIR else 'shiranami'
     v=deepcopy(bp['entities/'+src+'.json'])
     e=v['minecraft:entity']
@@ -54,8 +54,8 @@ def entity(bp,k):
         if k!='amphib':
             for key in ['navigation.walk','behavior.rise_to_liquid_level','underwater_movement']:c.pop('minecraft:'+key)
         if k=='truck':c['minecraft:inventory']={'container_type':'chest','inventory_size':27,'private':False}
-    if k in ['v22','ch47','c2']:
-        speed={'v22':.069,'ch47':.049,'c2':.094}[k]
+    if k in ['v22','ch47']:
+        speed={'v22':.069,'ch47':.049}[k]
         for key in ('movement','flying_speed'):c['minecraft:'+key]['value']=speed
     if k in ('c2','ch47','osumi','lcac','v22'):prop(e,'open')
     if k=='blue':prop(e,'formation')
@@ -68,6 +68,21 @@ def entity(bp,k):
         if k not in ['lcac','shirase']:
             for flag in ['use_on','dispense_on']:
                 item['minecraft:entity_placer'][flag]=['minecraft:water','minecraft:flowing_water']
+
+def patrol_controls(bp,rp):
+    # Use the fixed-wing event groups, keeping the two seats, kit and hitbox.
+    p1=bp['entities/p1.json']['minecraft:entity']
+    proto=bp['entities/f22.json']['minecraft:entity']
+    old=p1['components']
+    p1['components']=deepcopy(proto['components'])
+    for key in ('collision_box','health','loot','rideable'):
+        p1['components']['minecraft:'+key]=old['minecraft:'+key]
+    p1['components']['minecraft:rideable']['on_rider_exit_event']='realship:touchdown'
+    for key in ('component_groups','events'):
+        p1[key]=deepcopy(proto[key])
+    scripts=rp['entity/p1.entity.json']['minecraft:client_entity']['description']['scripts']
+    scripts['pre_animation']=[line.replace('variable.airborne && query.ground_speed > 2.0','query.variant == 2')
+                              for line in scripts['pre_animation']]
 
 def office(bp,rp,tex):
     m.bones=[];bone('base',parent=None)
@@ -132,12 +147,12 @@ def animation(rp,k,tex,geo,anims):
         motions['gear']={'scale':'1.0 - variable.up','position':[0,'variable.up * 5.0',0]}
     if 'ramp' in names:
         ease(scripts,'door',"query.property('realship:open')",.84)
-        turn('ramp',0,'variable.door * -'+('92.0' if k=='osumi' else '121.0' if k in SEA else '103.0'))
+        turn('ramp',0,'variable.door * -'+('48.0' if k=='c2' else '92.0' if k=='osumi' else '121.0' if k in SEA else '103.0'))
     if k=='blue':
         for name in ('wing0','wing2'):motions[name]={'scale':"query.property('realship:formation') ? 1.0 : 0.0"}
     if k=='mh225':turn('tailrotor',0,'math.mod(query.life_time * 1350.0,360.0)')
     if k=='v22':
-        ease(scripts,'forward','query.has_player_rider && query.ground_speed > 6.0',.55)
+        ease(scripts,'forward','query.has_player_rider && !query.is_on_ground && query.ground_speed > 6.0',.55)
         for n in ['left','right']:turn('tilt_'+n,0,'variable.forward * 88.0')
     for i,name in enumerate(sorted(n for n in names if n in ('front','aft') or n.startswith(('rotor_','fan_')))):
         spin=f'math.mod(query.life_time * {860*(-1)**i}.0,360.0)'
@@ -208,30 +223,7 @@ def effects(rp):
         c['minecraft:particle_appearance_tinting']['color']=col+['1.0 - variable.particle_age / variable.particle_lifetime']
         if life>.5:d['description']['basic_render_parameters']['material']='particles_blend'
         rp['particles/joint_'+key+'.particle.json']=entry
-    defs=rp['sounds/sound_definitions.json']['sound_definitions']
-    rate=44100
-    # Each two-second phrase has a 750 ms handle for a continuous crossfade.
-    period,overlap=2,.75
-    t=np.arange(round(rate*(period+overlap)))/rate
-    fade_in=np.clip(t/overlap,0,1)
-    fade_out=np.clip((period+overlap-t)/overlap,0,1)
-    rng=np.random.default_rng(177)
-    for kind,hz in [('marine',47),('road',73),('air',119),('rotor',34)]:
-        for mode,speed in [('start',1),('idle',1),('fast',1.53)]:
-            freq=hz*speed*(1+.009*np.sin(t*11))
-            if mode=='start':freq*=.39+.61*np.minimum(t,1)
-            phase=2*np.pi*np.cumsum(freq)/rate
-            sound=np.sin(phase)*.55+.33*np.sin(phase*2)+.14*np.sin(phase*5.022)+.11*np.sin(phase*3.017)
-            noise=np.convolve(rng.standard_normal(t.shape),np.ones(35)/9,'same')
-            sound+=noise*(.344 if kind=='air' else .159)
-            if kind=='rotor':sound*=.68+.32*np.sin(phase*.22)
-            attack=np.clip(t/.06,0,1) if mode=='start' else fade_in
-            sound*=.42*np.sin(attack*np.pi/2)*np.sin(fade_out*np.pi/2)
-            data=np.column_stack([sound,sound]).astype('<f4').tobytes()
-            name=kind+'_'+mode
-            path='sounds/realship/v26_'+name
-            rp[path+'.ogg']=subprocess.run(['ffmpeg','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-c:a','vorbis','-strict','experimental','-b:a','160k','-f','ogg','pipe:1'],input=data,capture_output=True,check=True).stdout
-            defs['realship.'+name]=dict(category='player',sounds=[path])
+    motors.install(rp)
 
 def kit(bp,rp,k,labels,ingredients):
     special=k not in NAMES
@@ -293,9 +285,24 @@ def combine(dive):
     bp,rp=packs['BP'],packs['RP']
     bp['manifest.json']['dependencies'].append(dict(module_name='@minecraft/server-ui',version='1.3.0'))
     for language,text in [('ja_JP','運転する'),('en_US','Drive')]:rp['texts/'+language+'.lang']+=('\naction.interact.realship_drive='+text+'\n').encode()
+    patrol_controls(bp,rp)
     izumo(bp,rp)
     j.refit.legacy(rp)
     cic.cut(rp)
+    aircraft,skin=aviation.build()
+    data=png(skin)
+    air_tex='textures/entity/realship/air28_'+hashlib.sha256(data).hexdigest()[:12]
+    rp[air_tex+'.png']=data
+    for k in ('sh60k','p1'):
+        rp['models/entity/'+k+'.geo.json']=aircraft[k]
+        rp['entity/'+k+'.entity.json']['minecraft:client_entity']['description']['textures']['default']=air_tex
+    for k in ('sh60k','p1','f22'):
+        image=Image.open(CACHE/(k+'.png')).convert('RGBA')
+        image=image.crop(image.getbbox())
+        image.thumbnail((64,64),Image.Resampling.LANCZOS)
+        icon=Image.new('RGBA',(64,64))
+        icon.paste(image,((64-image.width)//2,(64-image.height)//2))
+        rp['textures/items/realship_'+k+'.png']=png(icon)
     with a.fresh_atlas():
         j.paint()
         texture=png(m.atlas)
@@ -308,7 +315,10 @@ def combine(dive):
         assert len(recipes)==len(NAMES)
         for k,extra in zip(NAMES,recipes):
             entity(bp,k)
-            animation(rp,k,tex,j.model(k),anims)
+            if k in aircraft:
+                animation(rp,k,air_tex,aircraft[k],anims)
+            else:
+                animation(rp,k,tex,j.model(k),anims)
             kit(bp,rp,k,NAMES[k],['iron_block','compass',*extra])
         rp['animations/joint.animation.json']={'format_version':'1.8.0','animations':anims}
     for k in AIR+ROAD+['p1','sh60k','f22']:parking(bp['entities/'+k+'.json']['minecraft:entity'])
@@ -329,7 +339,7 @@ if __name__=='__main__':
     def stale(k):
         icon=CACHE/(k+'.png')
         return not icon.exists() or any(p.stat().st_mtime>icon.stat().st_mtime for p in sources)
-    if any(map(stale,NAMES)):
+    if any(map(stale,[*NAMES,'p1','sh60k','f22'])):
         gallery(refresh=True)
     for dive in (False,True):
         combine(dive)

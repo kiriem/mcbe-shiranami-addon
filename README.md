@@ -12,6 +12,11 @@
   <a href="#download"><strong>ダウンロード</strong></a> · <a href="#lineup">乗り物図鑑</a> · <a href="docs/guide.md">操作ガイド</a>
 </p>
 
+<p align="center">
+  <strong>v2.8 航空アップデート</strong><br>
+  <a href="docs/images/aviation-comparison.jpg">C-2・P-1 の新旧比較</a> · <a href="docs/images/rotor-comparison.jpg">ヘリと V-22</a> · <a href="docs/guide.md#flight">離着陸のコツ</a>
+</p>
+
 ## あの島まで、どう行こう？
 
 港の先に、小さな島が見える。「あたご」を沖に止めて、搭載艇で浜辺に上がろうか。「あさづき」からヘリを飛ばして、島の裏側をのぞいてみようか。
@@ -44,7 +49,7 @@
 
 広い平地を見つけたら、**「基地設営」** で滑走路・格納庫・管制塔をまとめて建設。黄色い牽引車で機体を動かし、給油車を横につけたら、出発の準備です。
 
-輸送機 **C-2** の後部ドアを開けて、高機動車を積み込みます。島に着いたら車を降ろして、空から見つけた岬までドライブ。建てた飛行場はブロックで残るので、自分の手で拡張できます。
+輸送機 **C-2** に高機動車を積み、後部ドアを閉じて滑走路へ。加速しながら少し上を向くと、大きな翼がふわりと浮き上がります。島に着いたら車を降ろして、空から見つけた岬までドライブ。建てた飛行場はブロックで残るので、自分の手で拡張できます。
 
 [基地の広さと設営方法](docs/guide.md#base) · [牽引・給油・積み込み](docs/guide.md#terminal)
 
@@ -52,14 +57,14 @@
 
 ## ダウンロード
 
-潜水艦「くろしお」で海に潜ったり、潜望鏡から港を眺めたりするなら **潜航版** をどうぞ。**水上版** では「くろしお」も海面を航行します。
+潜水艦「くろしお」で海に潜ったり、潜望鏡から港を眺めたりするなら **潜航版** をどうぞ。**水上版** の「くろしお」は水上航行専用です。
 
 ダウンロードする `.mcaddon` は **どちらか一方** です。どちらも全25種と、ビヘイビアーパック（BP）・リソースパック（RP）を収録しています。
 
 | ダウンロード | 統合版のバージョン |
 | --- | --- |
-| **[潜航版 v2.7.1](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.7.1.mcaddon)** | 1.21.130 以上 |
-| **[水上版 v2.7.0](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.7.0.mcaddon)** | 1.21.110 以上 |
+| **[潜航版 v2.8.1](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.8.1.mcaddon)** | 1.21.130 以上 |
+| **[水上版 v2.8.0](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.8.0.mcaddon)** | 1.21.110 以上 |
 
 ### 最初の一隻を出す
 

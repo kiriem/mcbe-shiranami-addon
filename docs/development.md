@@ -48,6 +48,12 @@ python3 tests/test_joint.py
 
 [比較用データ](../tests/fixtures/v2.6.json) には v2.6.1 と v2.6.0 のエンティティ定義のハッシュ、モデル寸法、ボーンの回転中心と形状ハッシュを記録しています。ゲーム内の挙動を意図的に変える場合は、旧版との差分とテストの期待値を確認してください。
 
+### v2.8 の航空機とエンジン音
+
+[aviation.py](../tools/aviation.py) は6機の胴体・翼・回転部と共有テクスチャを生成します。[raptor.js](../src/scripts/raptor.js) に固定翼6機の飛行設定があります。C-2 と P-1 は、旧版から意図的に変更した物理設定を [専用の滑走テスト](../tests/test_raptor.mjs) で検証します。
+
+[1.x の PlayerSoundOptions](https://learn.microsoft.com/en-us/minecraft/creator/priorscriptapi/minecraft/server-1xx/playersoundoptions?view=minecraft-bedrock-stable) に合わせ、[音声の生成](../tools/motors.py) と [再生タイミング](../src/scripts/engine.js) を分けています。[音のカテゴリと距離減衰](https://wiki.bedrock.dev/concepts/sounds) を考慮して搭乗者の UI 音を使い、消音時は [stopsound](https://learn.microsoft.com/en-us/minecraft/creator/commands/commands/stopsound?view=minecraft-bedrock-stable) でそのプレイヤーのモーター音だけを止めます。左右チャンネルの継ぎ目と再生タイミングは別々にテストします。
+
 ## 画像を更新する
 
 ```sh
@@ -60,7 +66,7 @@ python3 tools/preview_joint.py
 python3 tools/preview_cic.py
 ```
 
-新旧比較の画像だけは旧版が必要です。手元に v2.6.1 がある場合は、`python3 tools/preview_refit.py /path/to/Realship-Joint-v2.6.1.mcaddon` で再生成できます。
+航空機の新旧比較は `python3 tools/preview_aviation.py /path/to/Realship-Joint-v2.7.1.mcaddon` で生成します。艦艇の新旧比較にも旧版が必要です。手元に v2.6.1 がある場合は、`python3 tools/preview_refit.py /path/to/Realship-Joint-v2.6.1.mcaddon` で再生成できます。
 
 ## 公開前の実機チェック
 

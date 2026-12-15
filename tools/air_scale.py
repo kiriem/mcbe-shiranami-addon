@@ -22,7 +22,7 @@ def enlarge(bp,rp):
         client=rp[f'entity/{k}.entity.json']['minecraft:client_entity']['description']
         resize(geo['bones'],(size,)*3)
         desc=geo['description']
-        desc['identifier']=client['geometry']['default']=f'geometry.realship.{k}.joint27'
+        desc['identifier']=client['geometry']['default']=f'geometry.realship.{k}.joint28'
         for field in ('visible_bounds_width','visible_bounds_height'):
             desc[field]=scaled(desc[field])
         desc['visible_bounds_offset']=list(map(scaled,desc['visible_bounds_offset']))

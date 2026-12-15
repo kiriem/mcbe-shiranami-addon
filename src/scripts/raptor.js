@@ -2,20 +2,29 @@
 import { system, world } from "@minecraft/server";
 
 import { deckUnder,launch,kind,attach,hasCargo } from "./dock.js";
-const jets={f22:"F-22",f35b:"F-35B",blue:"T-4",f15j:"F-15J"};
+// Gameplay tuning. The compact runway stays usable at the supplied airfield.
+const standard={lift:18,run:9,max:48,slow:13,accel:20,thrust:7,brake:11,climb:.65,initial:6,turn:6};
+const jets={
+    f22:{...standard,label:"F-22"}, f35b:{...standard,label:"F-35B"},
+    blue:{...standard,label:"T-4"}, f15j:{...standard,label:"F-15J"},
+    c2:{label:"C-2",lift:16,run:10,max:32,slow:12,accel:14,thrust:4,brake:6,climb:.38,initial:3.5,turn:2.0},
+    p1:{label:"P-1",lift:17,run:10,max:36,slow:13,accel:16,thrust:5,brake:7,climb:.46,initial:4.2,turn:2.6}
+};
 const last=new Map();
 const HZ = 20;
-const LIFT = 18, RUN = 9, MAX = 48, SLOW = 13;
+
 // The cockpit sits about 8 blocks ahead of the tail. Leave space for the
 // whole model on a 20-block strip, including one tick of forward travel.
-const ACCEL = 20, BRAKE = 22, HARD_BRAKE = 30;
+const BRAKE = 22, HARD_BRAKE = 30;
 const states = new Map();
 const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
 
 function start(jet, pilot) {
     const mode = jet.getComponent("minecraft:variant")?.value ?? 0;
     const v = jet.getVelocity();
-    return {pilot:pilot.id, last:jet.location, speed:mode ? clamp(HZ*Math.hypot(v.x,v.z),8,MAX) : 0,
+    const profile=jets[kind(jet)];
+    return {pilot:pilot.id, profile, heading:pilot.getRotation().y, last:jet.location,
+        speed:mode ? clamp(HZ*Math.hypot(v.x,v.z),8,profile.max) : 0,
         airborne:mode>0, gearUp:mode===2, roll:0, tick:0, climbing:0, braking:false, vy:0, drag:1};
 }
 
@@ -35,6 +44,7 @@ function clearance(jet, p) {
 }
 
 function instruments(player, state, measured, ready, jet, vertical) {
+    const {lift:LIFT,run:RUN,slow:SLOW,label:name}=state.profile;
     const value=Math.round(measured);
     let label;
     if (state.airborne) {
@@ -44,14 +54,15 @@ function instruments(player, state, measured, ready, jet, vertical) {
     else if (state.speed>=6 && state.speed<LIFT && state.roll<RUN) label="§f滑走 "+Math.floor(state.roll)+"/"+RUN+"  §e少し上を向く";
     else label="§f滑走 "+Math.floor(state.roll)+"/"+RUN+"  離陸 "+LIFT;
     const fuel=jet.getDynamicProperty?.("realship:fuel");
-    const hdg=Math.round(player.getRotation().y+540)%360;
+    const hdg=Math.round(state.heading+540)%360;
     if (vertical && state.airborne) label="§a垂直着陸  上を向いて上昇";
-    player.onScreenDisplay.setActionBar("§b"+jets[kind(jet)]+" §f"+value+" b/s  Y "+Math.round(jet.location.y)+"  "+hdg+"°  "+label+(fuel>0?"  §e燃料 "+Math.ceil(fuel/60)+"%":""));
+    player.onScreenDisplay.setActionBar("§b"+name+" §f"+value+" b/s  Y "+Math.round(jet.location.y)+"  "+hdg+"°  "+label+(fuel>0?"  §e燃料 "+Math.ceil(fuel/60)+"%":""));
 }
 
 function fly(jet, pilot, state) {
+    const {lift:LIFT,run:RUN,max:MAX,slow:SLOW,accel:ACCEL,thrust,brake,climb,initial,turn}=state.profile;
     const carrier=jet.typeId==="realship:f35b";
-    if (carrier && !launch(jet)) return;
+    if ((carrier || jet.getDynamicProperty?.("realship:carrier")) && !launch(jet)) return;
     const deck=carrier && deckUnder(jet);
     const vertical=carrier && jet.getDynamicProperty("realship:vertical");
     const boosted=(jet.getDynamicProperty?.("realship:fuel")??0)>0;
@@ -59,7 +70,13 @@ function fly(jet, pilot, state) {
     const move=pilot.inputInfo.getMovementVector();
     const throttle=Math.abs(move.y)<.08 ? 0 : clamp(move.y,-1,1);
     const view=pilot.getViewDirection();
-    const yaw=pilot.getRotation().y*Math.PI/180;
+    const aim=pilot.getRotation().y;
+    // Turn the flight path gradually, crossing the +/-180 boundary by the short arc.
+    if (state.airborne && !vertical) {
+        const delta=(aim-state.heading+540)%360-180;
+        state.heading=(state.heading+clamp(delta,-turn,turn)+540)%360-180;
+    } else state.heading=aim;
+    const yaw=state.heading*Math.PI/180;
     const x=-Math.sin(yaw),z=Math.cos(yaw);
     const dx=p.x-state.last.x, dz=p.z-state.last.z;
     state.last=p;
@@ -117,21 +134,27 @@ function fly(jet, pilot, state) {
             state.airborne=true;
             state.drag=1;
             state.climbing=10;
-            state.vy=6;
+            state.vy=initial;
         }
     } else {
         // Neutral stick preserves the current cruise speed. Slow flight sinks
         // even with the camera tilted up; it cannot hover.
-        if (!vertical) state.speed=clamp(state.speed+throttle*(throttle>0 ? (boosted?10:7) : 11)/HZ,8,MAX);
+        if (!vertical) state.speed=clamp(state.speed+throttle*(throttle>0 ? thrust*(boosted?10/7:1) : brake)/HZ,8,MAX);
+        // A collision can stop travel even with full throttle. Do not let
+        // commanded speed support a stationary airframe against a wall.
+        if (!vertical && !state.climbing && measured<state.speed*.36) {
+            state.speed=Math.max(8,measured);
+        }
         const slow=state.speed<SLOW;
         const pitch=Math.abs(view.y)<.07 ? 0 : clamp(view.y,-.74,.74);
-        let target=slow ? -3.6 : pitch*state.speed*.65;
+        const sink=1.65+2.75*clamp((SLOW-state.speed)/(SLOW-8),0,1);
+        let target=slow ? Math.min(-sink,pitch*state.speed*climb) : pitch*state.speed*climb;
         if (vertical) {
             const goal=Math.max(0,throttle)*5;
             state.speed=Math.max(0,state.speed+clamp(goal-state.speed,-.85,.35));
             target=view.y>.16?view.y*4:-1.95;
         }
-        if (state.climbing) target=Math.max(5,target);
+        if (state.climbing) target=Math.max(initial-1,target);
         state.vy+=clamp(target-state.vy,-.92,.92);
         if (height<4) state.vy=Math.max(-3.6,state.vy);
         if (p.y>jet.dimension.heightRange.max-5) state.vy=Math.min(0,state.vy);
@@ -157,7 +180,8 @@ system.runInterval(()=>{
         try {
             const jet=player.getComponent("minecraft:riding")?.entityRidingOn;
             if (!jet || !jet.typeId.startsWith("realship:") || !jets[kind(jet)]) continue;
-            if (kind(jet)==="f35b") last.set(jet.id,jet);
+            if (active.has(jet.id)) continue;
+            last.set(jet.id,jet);
             active.add(jet.id);
             let s=states.get(jet.id);
             if (!s || s.pilot!==player.id) {
@@ -166,7 +190,7 @@ system.runInterval(()=>{
             }
             fly(jet,player,s);
         } catch(error) {
-            if (system.currentTick%100===0) console.warn("Realship F-22: "+error);
+            if (system.currentTick%100===0) console.warn("Shiranami flight: "+error);
         }
     }
     for (const id of states.keys()) if (!active.has(id)) {
@@ -174,6 +198,11 @@ system.runInterval(()=>{
         states.delete(id);last.delete(id);
         try {
             if (!jet?.isValid()) continue;
+            // Exit events may be skipped across a disconnect. Drop gravity-free
+            // flight groups even when the aircraft was left above the runway.
+            if (jet.getComponent("minecraft:variant")?.value>0) jet.triggerEvent("realship:touchdown");
+            if (kind(jet)!=="f35b") continue;
+            jet.setDynamicProperty("realship:vertical",false);
             const d=deckUnder(jet);
             if (d && d.gap<.75 && !hasCargo(d.ship)) attach(d.ship,jet);
         } catch(error) {console.warn("Joint recovery "+error);}

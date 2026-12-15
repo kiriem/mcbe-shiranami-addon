@@ -31,7 +31,7 @@ function load(name) {
     Object.assign(modules,runInNewContext(source.replaceAll("export ","")+"\n({"+exported.join(",")+"})",
         {world,system,ActionFormData,...modules,console:{warn:m=>assert.fail(m)}}));
 }
-for(const key of ["deck","dock","base","tender","joint","raptor"])load(key);
+for(const key of ["deck","dock","base","tender","engine","joint","raptor"])load(key);
 const {frame,blueprint,build,elevator,deploy,board,visit,yard,hasCargo,attach}=modules;
 assert.ok(menu["realship:terminal"]&&menu["realship:airport"]);
 for(const air of [true,false]) {
@@ -370,4 +370,35 @@ for (const h of [atago,ship]) {
     run(65);assert.ok(Math.abs(speeds.at(-1))<.01);
     power=1;run(180);power=-1;run(24);assert.ok(speeds.at(-1)<=0);
     console.log("Surfaced submarine: 30 b/s despite waterline crossings, five-second coast and reverse braking OK");
+}
+
+// Real session transitions must retire old engine handles before the new family starts.
+{
+    const live=new Set();
+    let muted=false;
+    p.getDynamicProperty=k=>k==="realship:quiet"?muted:true;
+    p.playSound=id=>live.add(id);
+    p.runCommand=cmd=>{
+        assert.ok(cmd.startsWith("stopsound @s realship."));
+        assert.ok(live.delete(cmd.split(" ").at(-1)),cmd);
+    };
+    const mount=(name,v)=>{
+        const e=make(name,{x:2025,y:65,z:2010});
+        e.v.z=v;
+        p.mount=e;
+        step();
+    };
+    mount("asazuki",1.2);
+    assert.deepEqual([...live],["realship.marine_start","realship.marine_fast"]);
+    mount("mh225",.5);
+    assert.deepEqual([...live],["realship.rotor_start","realship.rotor_fast"]);
+    muted=true;step();
+    assert.equal(live.size,0);
+    muted=false;step();
+    assert.equal(live.size,2);
+    mount("hmv",0);
+    assert.deepEqual([...live],["realship.road_start"]);
+    p.mount=undefined;step();
+    assert.equal(live.size,0);
+    console.log("Vehicle switch, mute, resume and dismount retire only the rider's motor sounds OK");
 }

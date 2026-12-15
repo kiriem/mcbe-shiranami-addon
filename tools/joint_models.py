@@ -194,11 +194,11 @@ def jet(k):
     rear=5.65 if demo else 6.252 if f35 else 8.162
     y=SPECS[k][0]
     w=.918 if demo else 1.436 if f35 else 1.347
-    for i in range(12):
-        t=(i+.5)/12
-        d=w*(.069+.931*t**.71)
-        section(0,y-.091,front+(i+.5)*(-front-.418)/12,d,d*.665,(-front-.418)/12,
-                'iron' if i<6 and not demo else base)
+    from aviation import shell,swept_tail
+    shell([(front+(-.418-front)*t,w*r,y-.091-w*r*.665,y-.091+w*r*.665)
+           for t,r in [(0,.018),(.18,.145),(.52,.315),(.83,.434),(1,.482)]],
+          base,12,lower=trim)
+    b(0,y-.111,front,.044,.044,.036,trim)
     refit.faired_jet(k,y,w,rear,base,trim)
     for s in (-1,1):
         if f35:wings(s,.689,2.917,1.036,3.589,4.944,4.272,y+.11,base,24)
@@ -208,10 +208,8 @@ def jet(k):
         if not f35:
             b(s*(2.02 if demo else 2.62),y+(.135 if demo else .266),3.01 if demo else 4.448,.548,.019,.549,'skin',up='flag_skin')
         if not demo:
-            for i in range(11):
-                f=(i+.5)/11
-                lead=rear-2.367+f*1.342
-                b(s*(.731+f*(.738 if f35 else .082)),y+.275+i*.129,(lead+rear-.17)/2,.137,.145,rear-.17-lead,trim,(0,0,s*(27 if f35 else 3)))
+            swept_tail(s*.731,s*(1.469 if f35 else .813),
+                       (y+.275,rear-2.367,rear-.17),(y+1.69,rear-1.025,rear-.17),trim,.137)
             b(s*(1.209 if f35 else .866),y+.848,rear-.823,.044,.346,.689,trim,(0,0,s*(27 if f35 else 3)),sides='f35id' if f35 else 'f15id')
         if not f35:
             section(s*(.312 if demo else .478),y-.059,rear+.143,.498 if demo else .738,.572 if demo else .668,.496,'iron',south='tire')
@@ -220,7 +218,7 @@ def jet(k):
         b(0,y+.431,1.451,.826,.239,.982,base,up='vent')
         b(0,y+.649,1.578,.844,.058,.728,trim,up='panel22')
     if demo:
-        for j in range(10):b(0,y+.282+j*.139,4.314+j*.075,.154,.139,2.193-j*.136,'blue')
+        swept_tail(0,0,(y+.282,3.217,5.411),(y+1.67,4.65,5.484),'blue',.154)
         b(0,y+1.021,4.996,.17,.575,.655,'blue',sides='blueid')
     bone('gear',(0,.68,1.4),'base')
     for x,z in [(0,-.518),(-.679,rear*.551),(.679,rear*.551)]:

@@ -36,17 +36,35 @@ def exteriors(name,bp,rp):
     for k in ships+aircraft+ROAD:
         path=f'entities/{k}.json'
         c=bp[path]['minecraft:entity']['components']
-        assert digest(bp[path])==old[k][edition],k  # includes seats, controls, speed, hitbox
+        if k in ('c2','p1'):
+            ent=bp[path]['minecraft:entity']
+            assert c['minecraft:physics']['has_gravity']
+            assert c['minecraft:rideable']['seat_count']==(2 if k=='p1' else 1)
+            assert c['minecraft:rideable']['on_rider_exit_event']=='realship:touchdown'
+            assert not any('minecraft:'+n in c for n in ('movement.hover','free_camera_controlled','vertical_movement_action','can_fly'))
+            assert 'minecraft:input_ground_controlled' in c and c['minecraft:movement']['value']==0
+            for state in ('flight','clean','parked'):
+                assert not ent['component_groups']['realship:'+state]['minecraft:physics']['has_gravity']
+            assert ent['component_groups']['realship:released']['minecraft:physics']['has_gravity']
+        else:
+            assert digest(bp[path])==old[k][edition],k
         model=f'models/entity/{k}.geo.json'
         geo=rp[model]
-        assert geo['minecraft:geometry'][0]['description']['identifier'].endswith('.joint27'),k
+        assert geo['minecraft:geometry'][0]['description']['identifier'].endswith('.joint28' if k in aircraft else '.joint27'),k
         bones=geo['minecraft:geometry'][0]['bones']
         before=old[k]['bones']
-        assert [a['name'] for a in bones]==[a['name'] for a in before],k
+        reworked=k in ('sh60k','mh225','v22','ch47','p1','c2')
+        if not reworked:assert [a['name'] for a in bones]==[a['name'] for a in before],k
         def shape(b):
             return digest([(c['origin'],c['size'],c.get('rotation')) for c in b['cubes']])
         assert any(shape(b)!=a['shape'] for a,b in zip(before,bones)),k
-        for a,b in zip(before,bones):
+        previous_bones={a['name']:a for a in before}
+        if reworked:
+            rotors={'rotor','rotor_main','rotor_left','rotor_right','tailrotor','front','aft','tilt_left','tilt_right','ramp'}
+            assert set(previous_bones)&rotors=={b['name'] for b in bones}&rotors
+        for b in bones:
+            if reworked and b['name'] not in rotors:continue
+            a=previous_bones[b['name']]
             if (k,b['name'])!=('osumi','ramp'):assert a['pivot']==b['pivot'],k
             if b['name'] in ('gear','rotor','rotor_main','rotor_left','rotor_right','tailrotor','front','aft','lift'):
                 assert shape(b)==a['shape'],(k,b['name'])
@@ -54,11 +72,22 @@ def exteriors(name,bp,rp):
         extents=np.ptp(pts,axis=0)
         previous=old[k]['extents']
         assert np.isfinite(pts).all()
-        assert abs(extents[2]-previous[2]) < (.65 if k in ships else .12),(k,extents)
-        assert abs(extents[0]-previous[0]) < .23,k
+        if k in ('c2','p1'):
+            target=np.array([44.4,14.2,43.9] if k=='c2' else [35.4,12.1,38])
+            assert np.max(abs(extents/extents[2]-target/target[2]))<.012,(k,extents)
+            assert 23<extents[2]<28 and 0<pts[:,1].max()<9
+            assert 'gear' in {b['name'] for b in bones}
+            assert np.min(corners(geo,'gear')[:,1])==0
+        else:
+            assert abs(extents[2]-previous[2]) < (.65 if k in ships or reworked else .12),(k,extents)
+            assert abs(extents[0]-previous[0]) < .23,k
         if k in aircraft:
             assert abs(pts[:,1].min())<.001,k
-            assert abs(extents[1]-previous[1]) < .11,k
+            assert sum(len(b['cubes']) for b in bones)<1600
+            if k not in ('c2','p1'):assert abs(extents[1]-previous[1]) < .11,(k,extents)
+            if k not in ('sh60k','mh225','v22','ch47'):
+                assert 'minecraft:movement.hover' not in c and c['minecraft:physics']['has_gravity']
+                assert 'gear' in {b['name'] for b in bones}
         if k=='mh225':
             assert c['minecraft:movement']['value']==c['minecraft:flying_speed']['value']==.063
             assert len(c['minecraft:rideable']['seats'])==2
@@ -78,7 +107,7 @@ def exteriors(name,bp,rp):
             lo,hi=boxes.min(1),boxes.max(1)
             top=hi[(lo[:,0]<1.66*1.3)&(hi[:,0]>-1.66*1.3)&(lo[:,2]<24.8*1.3)&(hi[:,2]>18.5*1.3),1]
             assert abs(top.max()-y)<.0001
-    print(name,'26 revised models, unchanged entity definitions, rotors, lift, wheels, landing spot and stern gate OK',flush=True)
+    print(name,'26 models, fixed-wing physics, airframe ratios, rotors, gear and deck clearances OK',flush=True)
 
 def ship_boats_and_rotors(name,bp,rp):
     craft=rp['models/entity/tender.geo.json']
@@ -136,7 +165,7 @@ def verify(name):
         if path.startswith('sounds/') and path.endswith('.ogg'):
             assert d[:4]==b'OggS' and b'vorbis' in d
     for sound in rp['sounds/sound_definitions.json']['sound_definitions'].values():
-        for path in sound['sounds']:assert path+'.ogg' in rp
+        for path in sound['sounds']:assert (path if isinstance(path,str) else path['name'])+'.ogg' in rp
     kits=0
     for path,d in bp.items():
         if path.endswith('.js'):
@@ -158,14 +187,15 @@ def verify(name):
                     for key2 in event.get(key,{}).get('component_groups',[]):assert key2 in e['component_groups']
     assert kits==25
     assert bp['manifest.json']['dependencies'][0]['uuid']==rp['manifest.json']['header']['uuid']
-    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,7,int('Surface' not in name)]
+    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,8,int('Surface' not in name)]
     print(name,'25 kits, 28 entities including helpers, textures, UVs, sounds, modules and localization OK',flush=True)
 
 
 if __name__ == '__main__':
-    for name in ('Joint-v2.7.1', 'Joint-Surface-v2.7.0'):
+    for name in ('Joint-v2.8.1', 'Joint-Surface-v2.8.0'):
         verify(name)
-    for name in ('deck','raptor','sailing','joint'):
+    for name in ('deck','raptor','sailing','joint','engine'):
         subprocess.run(['node', HERE / f'test_{name}.mjs'],check=True)
-    subprocess.run(['node', HERE / 'test_joint.mjs', '--surface'],check=True)
+    for name in ('joint','raptor','engine'):
+        subprocess.run(['node', HERE / f'test_{name}.mjs', '--surface'],check=True)
     subprocess.run([sys.executable, HERE / 'test_engines.py'],check=True)

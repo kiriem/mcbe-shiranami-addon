@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw
 from inspection import extract,load
 from joint_gallery import render,font,out
-rp=extract('Joint-v2.7.1')['RP']
+rp=extract('Joint-v2.8.1')['RP']
 canvas=Image.new('RGB',(1728,1324),'#102739')
 d=ImageDraw.Draw(canvas)
 d.text((44,29),'搭載艇    /    あたご ・ いずも',font=font(42),fill='white')

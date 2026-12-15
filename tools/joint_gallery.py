@@ -1,4 +1,5 @@
 from joint_models import *
+import aviation
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from render import render
@@ -17,15 +18,26 @@ def gallery(refresh=False):
     CACHE.mkdir(exist_ok=True,parents=True)
     im=Image.new('RGB',(2000,1964),'#0c1d2a')
     d=ImageDraw.Draw(im)
-    d.text((39,34),'SHIRANAMI    /    JOINT     2.7',font=font(40),fill='#f3fafc')
+    d.text((39,34),'SHIRANAMI    /    JOINT     2.8',font=font(40),fill='#f3fafc')
     d.text((1946,46),'新規・改修モデル   •   18',font=font(24),anchor='rt',fill='#81e3dc')
+    sheets,skin=aviation.build()
+    for k in ('p1','sh60k','f22'):
+        if k=='f22':
+            with a.fresh_atlas():
+                a.textures()
+                a.raptor_paint()
+                g,atlas=a.f22(),m.atlas
+        else:
+            g,atlas=sheets[k],skin
+        render(g,atlas,730,480,(-.84,.57,-1.04),sea=False,waterline=-2).save(CACHE/(k+'.png'))
     with a.fresh_atlas():
         paint()
         for i,k in enumerate(NAMES):
             x,y=34+i%4*487,125+i//4*364
             path=CACHE/(k+'.png')
             if not path.exists() or k in sys.argv or refresh:
-                img=render(model(k),m.atlas,944,560,(-1,.41,-.71) if k in SEA else (-.84,.67,-1.04),margin=.91,sea=k in SEA,waterline=.38 if k in SEA else -5)
+                g,t=(sheets[k],skin) if k in sheets else (model(k),m.atlas)
+                img=render(g,t,944,560,(-1,.41,-.71) if k in SEA else (-.84,.67,-1.04),margin=.91,sea=k in SEA,waterline=.38 if k in SEA else -5)
                 img.save(path)
                 print(k,flush=True)
             pic=Image.open(path).convert('RGBA').resize((472,280),Image.Resampling.LANCZOS)

@@ -426,24 +426,16 @@ def raptor_paint():
 
 def f22():
     start()
+    m.bones[0]['pivot']=m.vec((0,1.18,0))
     # Chined nose and faceted, low-slung fuselage.
     stations=[(-2.4,.038,.98,1.04),(-1.31,.409,.80,1.32),(-.64,.545,.70,1.43),
               (.48,.642,.634,1.465),(1.91,.86,.585,1.492),(4.81,.86,.60,1.35),
               (6.48,.773,.74,1.221),(6.93,.42,.86,1.167)]
-    for idx,((a,x,lo,hi),(b,u,bot,top)) in enumerate(zip(stations,stations[1:])):
-        if idx==3:bone('spine',parent='airframe')
-        n=(10,5,5,6,8,5,3)[idx]
-        for i in range(n):
-            f=(i+.5)/n
-            z=a+(b-a)*f
-            w=x+(u-x)*f
-            y=lo+(bot-lo)*f
-            h=hi+(top-hi)*f-y
-            c='fog' if idx==0 else 'mist' if idx<3 else 'ash'
-            for st,height,width in [(0,.17,.61),(.17,.29,.84),(.46,.22,1),(.68,.19,.82),(.87,.13,.57)]:
-                box(0,y+h*st,z,w*2*width,h*height,(b-a)/n,c,down='slate')
-        for side in (-1,1):
-            strip((x*side,a),(u*side,b),1.035 if idx else .998,.056,.057,'nickel' if idx==0 else 'fog')
+    from aviation import shell
+    shell(stations[:4],'mist',12,lower='fog')
+    box(0,.984,-2.4,.052,.054,.037,'fog')
+    bone('spine',parent='airframe')
+    shell(stations[3:],'ash',12,lower='slate')
     # Canopy with reflective amber side glazing and open forward panes.
     m.group=m.bones[1]  # Continue the close-view cockpit shell.
     box(0,1.388,.74,.71,.246,.48,'slate')
@@ -512,12 +504,8 @@ def f22():
     bone('fins',parent='airframe')
     for s in (-1,1):
         strip((s*.787,3.396),(s*1.205,6.206),1.219,.119,.206,'ash')
-        for j in range(16):
-            t=(j+.5)/16
-            f=4.105+1.501*t
-            r=6.328+.086*t
-            box(s*(.914+.649*t),1.235+j*.091,(f+r)/2,.102,.101,r-f,
-                'lead' if j==15 else 'mist',(0,0,24*s))
+        from aviation import swept_tail
+        swept_tail(s*.914,s*1.563,(1.235,4.105,6.328),(2.689,5.606,6.414),'mist',.102,'lead')
         box(s*1.459,2.046,5.787,.031,.452,.674,'mist',(0,0,24*s),sides='code22')
         box(s*1.297,1.823,5.732,.032,.151,.686,'mist',(0,0,24*s),sides='serial22')
         box(s*1.567,2.674,6.013,.115,.056,.896,'fog')

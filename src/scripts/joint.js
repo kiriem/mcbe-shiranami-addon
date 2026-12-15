@@ -1,3 +1,4 @@
+import { engine, silence } from "./engine.js";
 import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { frame, visit, currentDeck } from "./deck.js";
@@ -9,7 +10,7 @@ const dives=__DIVE__;
 const boats={tender:[0,.72,-2.1,1.76],asazuki:[0,2.15,-9,27],asahi:[3.45,4.8,-21,40],shiranami:[0,2.71,-9,28],hayate:[0,1.45,-5,16],kuroshio:[0,1,-6,10],
     osumi:[0,3.96,-10,31],mogami:[0,2.55,-6,20],shirase:[0,3.49,-6,23],lcac:[0,3.46,-4,5]};
 const air={mh225:[1.02,6.14],f35b:[3,6.8],f15j:[3.91,8.5],f22:[3.53,7.95],blue:[2.72,6.06],v22:[4.93,7.57],
-    c2:[11.1,15.61],ch47:[1.1,6.41],p1:[8.34,13],sh60k:[1.2,6]};
+    c2:[10.38,16.3],ch47:[1.1,6.41],p1:[10.97,20.03],sh60k:[1.2,6]};
 const ground=new Set(["hmv","tanker","tug","amphib","medic","truck"]);
 const jets=["f22","f35b","f15j","blue"];
 const playerUnsafe=p=>p.getComponent("minecraft:health")?.currentValue<=0 || p.isFlying || p.isGliding;
@@ -154,14 +155,8 @@ function effects(p,e,s,t) {
     const fx=(key,x,y,z)=>{
         try {e.dimension.spawnParticle("realship:"+key,f.world(x,y,z));} catch { /* remote end not loaded */ }
     };
-    const now=Date.now();
-    if (p.getDynamicProperty("realship:quiet")) s.nextSound=undefined;
-    else if (!s.nextSound || now>=s.nextSound) {
-        const family=b?"marine":a?rotors.includes(k)?"rotor":"air":"road";
-        p.playSound("realship."+family+"_"+(!s.nextSound?"start":v>5?"fast":"idle"),{volume:.31});
-        // Audio plays in real time, even when game ticks slow down.
-        s.nextSound=now+2000;
-    }
+    const family=b?"marine":a?rotors.includes(k)?"rotor":"air":"road";
+    engine(p,s,family,v);
     if (k==="kuroshio" && dives && (s.age%10===4 || scope.has(p.id) && t%2===0)) depth(p,e,t,s.age);
     // Ease onto the top of a low ice sheet or beach without breaking terrain.
     if (["shirase","lcac","amphib"].includes(k) && e.isInWater && t%5===0 && p.inputInfo.getMovementVector().y>.25) {
@@ -175,7 +170,7 @@ function effects(p,e,s,t) {
     if (a && t%5===0) {
         const fuel=e.getDynamicProperty("realship:fuel");
         if (fuel>0 && v>2) e.setDynamicProperty("realship:fuel",fuel-5);
-        if (!jets.includes(k)) tell(p,Math.round(v)+" b/s  Y "+Math.round(f.o.y)+"   "+Math.round(p.getRotation().y+540)%360+"°"+(fuel!==undefined?"  燃料 "+Math.ceil(fuel/60)+"%":""));
+        if (rotors.includes(k)) tell(p,Math.round(v)+" b/s  Y "+Math.round(f.o.y)+"   "+Math.round(p.getRotation().y+540)%360+"°"+(fuel!==undefined?"  燃料 "+Math.ceil(fuel/60)+"%":""));
     }
     if (low) return;
     if (time>=12500 && time<=23500 && t%5===0) {
@@ -213,6 +208,7 @@ system.runInterval(()=>{
         const e=riding(p),t=system.currentTick;
         let s=sessions.get(p.id);
         if (scope.has(p.id)&&kind(e)!=="kuroshio") switchScope(p,false);
+        if (s && s.id!==e?.id) silence(p,s);
         if (!recognized(e)) {
             if (t%6===0 && !p.getDynamicProperty("realship:low")) {
                 const deck=currentDeck(p),time=world.getTimeOfDay();

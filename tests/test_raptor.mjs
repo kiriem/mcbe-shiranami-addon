@@ -5,19 +5,20 @@ import {execFileSync} from "node:child_process";
 import {runInNewContext} from "node:vm";
 import {addonPath} from "./releases.mjs";
 
-const path=addonPath();
-const [source,def]=JSON.parse(execFileSync("python3",["-c",`
+const path=addonPath(process.argv.includes("--surface"));
+const [source,defs]=JSON.parse(execFileSync("python3",["-c",`
 import io, json, sys, zipfile
 bp=zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(sys.argv[1]).read('Joint_BP.mcpack')))
-print(json.dumps([bp.read('scripts/raptor.js').decode(),json.loads(bp.read('entities/f22.json'))['minecraft:entity']]))
+print(json.dumps([bp.read('scripts/raptor.js').decode(),{k:json.loads(bp.read('entities/'+k+'.json'))['minecraft:entity'] for k in ('f22','p1','c2','f35b','f15j','blue')}]))
 `,path],{encoding:"utf8"}));
-function sim(angle=0) {
+function sim(angle=0,model="f22") {
+    const def=defs[model];
     const events=[],hud=[];
     let tick;
     const system={currentTick:0,runInterval(fn,n){assert.equal(n,1);tick=fn;}};
     const ground=65;
     let v={x:0,y:0,z:0},mode;
-    const jet={typeId:"realship:f22",id:"test",location:{x:0,y:ground,z:0},
+    const jet={typeId:"realship:"+model,id:"test",isValid:()=>true,getDynamicProperty:()=>undefined,setDynamicProperty(){},location:{x:0,y:ground,z:0},
         isOnGround:true,isInWater:false,dimension:{heightRange:{min:-64,max:320},
             getBlock({y,z}){return {isAir:y>=ground||!simulator.supported(z),isLiquid:jet.isInWater};}},
         getComponent:k=>{assert.equal(k,"minecraft:variant");return mode[k];},
@@ -35,7 +36,7 @@ function sim(angle=0) {
         inputInfo:{getMovementVector:()=>({y:simulator.power,x:0})},
         onScreenDisplay:{setActionBar:s=>hud.push(s)}};
     const world={getAllPlayers:()=>[player]};
-    runInNewContext(source.replace(/^import .*$/gm,""),{kind:e=>e.typeId.split(":")[1],system,world,console:{warn:m=>assert.fail(m)}});
+    runInNewContext(source.replace(/^import .*$/gm,""),{launch:()=>true,deckUnder:()=>undefined,kind:e=>e.typeId.split(":")[1],system,world,console:{warn:m=>assert.fail(m)}});
     const simulator={jet,events,hud,cliff:false,wall:false,traction:1,power:0,look:0,yaw:angle,mounted:true,
         runwayStart:undefined,
         supported(z) {
@@ -91,7 +92,7 @@ for(const yaw of [0,45,90,150,-90,180,-27]) {
     assert.equal(f.speed,0);
     assert.deepEqual(f.events,["minecraft:entity_spawned","realship:lift","realship:gear_up","realship:gear_down","realship:touchdown"]);
     f.power=0;f.step();f.power=1;f.step(100);assert.ok(f.variant>0 && f.height>0);
-    f.mounted=false;f.jet.triggerEvent(def.components["minecraft:rideable"].on_rider_exit_event);f.step(70);
+    f.mounted=false;f.jet.triggerEvent(defs.f22.components["minecraft:rideable"].on_rider_exit_event);f.step(70);
     assert.equal(f.height,0);
 }
 // Physical strip spans z = -8..11. The aircraft origin is under the cockpit.
@@ -149,8 +150,58 @@ assert.ok(cliff.height<0);assert.equal(cliff.variant,0);
 const water=sim();
 water.power=1;water.jet.isInWater=true;water.look=.7;water.step(170);
 assert.equal(water.variant,0);assert.equal(water.distance,0);
-for(const id of ["p1","sh60k","hayate"]) {
+for(const id of ["ch47","mh225","v22","sh60k","hayate"]) {
     const other=sim();other.jet.typeId="realship:"+id;other.power=1;other.step(120);
     assert.equal(other.distance,0);assert.equal(other.hud.length,0);
 }
 console.log("F-22: 7 headings, speed/distance gates, rotation, 48 -> 26 hold, auto gear, low-speed descent, landing, rearm, dismount, wall, cliff, water and other vehicles OK");
+
+for (const [k, max, lift, run] of [["c2",32,16,10], ["p1",36,17,10], ["blue",48,18,9],
+        ["f22",48,18,9], ["f35b",48,18,9], ["f15j",48,18,9]]) {
+    for (const traction of [1,.55]) {
+        const f=sim(0,k);
+        f.traction=traction;
+        f.look=.4;
+        f.step(20);
+        assert.equal(f.height,0);
+        f.power=1;
+        for(let i=0;i<80 && !f.variant;i++) {
+            const d=f.distance,v=f.speed;
+            f.step();
+            if(f.variant) assert.ok(d>=run && v>=lift && d<12,[k,d,v]);
+        }
+        assert.equal(f.variant,1);
+        const takeoff=f.distance;
+        f.step(125);
+        assert.equal(f.variant,2);
+        assert.equal(f.speed,max);
+        f.power=f.look=0;
+        const initial=f.distance,alt=f.height;
+        f.step(200);
+        assert.ok(f.distance-initial>=max*9.98 && f.height>=alt-.05,k);
+        const z0=f.jet.location.z;
+        f.yaw=90;f.step();
+        assert.ok(f.jet.location.z-z0>max/22,"turn is progressive");
+        f.step(65);
+        f.look=.7;
+        f.power=-1;
+        f.step(100);
+        const high=f.height;
+        f.step(20);
+        assert.ok(f.speed>=7.99 && f.height<high-2 && high>5,k);
+        assert.equal(f.variant,1);
+        f.power=f.look=0;
+        f.step(600);
+        assert.equal(f.height,0);
+        assert.equal(f.speed,0);
+        assert.equal(f.variant,0);
+        console.log(k,traction,"roll",takeoff.toFixed(2),"cruise",max,"turn/slow descent/ground stop OK");
+    }
+    const left=sim(0,k);
+    left.look=.45;left.power=1;left.step(84);left.mounted=false;
+    left.step(90);assert.equal(left.height,0,"dismount fallback "+k);
+    const wall=sim(0,k);
+    wall.look=.5;wall.power=1;wall.step(125);
+    wall.wall=true;wall.step(12);const above=wall.height;
+    wall.step(40);assert.ok(wall.height<above-3);
+}
