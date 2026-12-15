@@ -1,0 +1,29 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "realship.horn.shiranami": {
+      "category": "player",
+      "sounds": [
+        "sounds/realship/shiranami"
+      ]
+    },
+    "realship.horn.kuroshio": {
+      "category": "player",
+      "sounds": [
+        "sounds/realship/kuroshio"
+      ]
+    },
+    "realship.horn.asahi": {
+      "category": "player",
+      "sounds": [
+        "sounds/realship/asahi"
+      ]
+    },
+    "realship.horn.hayate": {
+      "category": "player",
+      "sounds": [
+        "sounds/realship/hayate"
+      ]
+    }
+  }
+}

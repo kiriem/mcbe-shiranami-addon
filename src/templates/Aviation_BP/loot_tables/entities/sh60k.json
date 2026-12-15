@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "realship:sh60k_kit",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

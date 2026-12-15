@@ -1,0 +1,56 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.realship.cockpit.f22": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "cockpit_shell": "!variable.clear_view"
+        }
+      ]
+    },
+    "controller.render.realship.cockpit.p1": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "cockpit_shell": "!variable.clear_view"
+        }
+      ]
+    },
+    "controller.render.realship.cockpit.sh60k": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "cockpit_shell": "!variable.clear_view"
+        },
+        {
+          "rotor": "!variable.clear_view"
+        }
+      ]
+    }
+  }
+}

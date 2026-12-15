@@ -1,0 +1,30 @@
+{
+  "resource_pack_name": "realship_shiranami",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "realship_shiranami": {
+      "textures": "textures/items/shiranami"
+    },
+    "realship_kuroshio": {
+      "textures": "textures/items/kuroshio"
+    },
+    "realship_asahi": {
+      "textures": "textures/items/asahi"
+    },
+    "realship_hayate": {
+      "textures": "textures/items/hayate"
+    },
+    "realship_horn": {
+      "textures": "textures/items/horn"
+    },
+    "realship_flare": {
+      "textures": "textures/items/flare"
+    },
+    "realship_pulse": {
+      "textures": "textures/items/pulse"
+    },
+    "realship_comet": {
+      "textures": "textures/items/comet"
+    }
+  }
+}

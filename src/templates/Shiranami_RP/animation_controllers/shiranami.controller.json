@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.realship.wake": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {"transitions": [{"underway": "query.is_in_water && query.ground_speed > 0.35"}]},
+        "underway": {
+          "particle_effects": [
+            {"effect": "foam", "locator": "port"},
+            {"effect": "foam", "locator": "starboard"},
+            {"effect": "foam", "locator": "bow_left"},
+            {"effect": "foam", "locator": "bow_right"}
+          ],
+          "transitions": [{"idle": "!query.is_in_water || query.ground_speed < 0.2"}]
+        }
+      }
+    }
+  }
+}

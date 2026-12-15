@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "しらなみ艦隊 | Realship BP • 潜航版 v1.10.1",
+    "description": "あたご・くろしお・いずも・わかさ | 潜航対応",
+    "uuid": "63d4dc24-dc60-44dc-bccf-8e4cf2562a61",
+    "version": [
+      1,
+      10,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      130
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "625ea5a2-c389-4468-9d63-6d8607a1ba6e",
+      "version": [
+        1,
+        10,
+        1
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/sailing.js",
+      "uuid": "60a7ca99-ac45-4f14-80d6-ad00aa126424",
+      "version": [
+        1,
+        10,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "26366ca6-2a5b-4432-bfc4-e1caea641e71",
+      "version": [
+        1,
+        10,
+        1
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.18.0"
+    }
+  ]
+}

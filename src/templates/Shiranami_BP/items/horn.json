@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:item": {
+    "description": {
+      "identifier": "realship:horn",
+      "menu_category": { "category": "items" }
+    },
+    "components": {
+      "minecraft:display_name": { "value": "item.realship:horn.name" },
+      "minecraft:icon": { "textures": { "default": "realship_horn" } },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.interact.realship_horn",
+      "minecraft:cooldown": { "category": "realship_horn", "duration": 2.6 },
+      "minecraft:custom_components": ["realship:sound_horn"]
+    }
+  }
+}

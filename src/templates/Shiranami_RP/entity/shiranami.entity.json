@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "realship:shiranami",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/realship/atlas_62f23a8d3cce0555"
+      },
+      "geometry": {
+        "default": "geometry.realship.shiranami.vfa25763ce0f8"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "sailing": "animation.realship.sailing",
+        "wake": "controller.animation.realship.wake"
+      },
+      "particle_effects": {
+        "foam": "realship:foam"
+      },
+      "scripts": {
+        "animate": [
+          "sailing",
+          "wake"
+        ]
+      }
+    }
+  }
+}

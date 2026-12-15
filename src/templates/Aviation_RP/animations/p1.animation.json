@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.realship.p1.flight": {
+      "loop": true,
+      "bones": {
+        "airframe": {
+          "rotation": [
+            "variable.clear_view ? 0.0 : variable.pitch",
+            0,
+            "variable.clear_view ? 0.0 : variable.bank"
+          ]
+        },
+        "gear": {
+          "scale": "1.0 - variable.gear",
+          "position": [
+            0,
+            "variable.gear * 2.0",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

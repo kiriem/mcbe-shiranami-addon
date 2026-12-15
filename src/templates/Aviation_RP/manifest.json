@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "しらなみ艦隊 航空隊 | Realship Aviation RP v1.2.1",
+    "description": "F-22 / P-1 / SH-60K • v1.2.1",
+    "uuid": "606e564d-430b-40a8-886c-4a4ae37b4d57",
+    "version": [
+      1,
+      2,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      110
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "10eec658-f375-484c-8d60-1917caa984e3",
+      "version": [
+        1,
+        2,
+        1
+      ]
+    }
+  ]
+}

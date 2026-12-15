@@ -1,0 +1,17 @@
+action.interact.realship_board=乗艦する
+action.interact.realship_horn=汽笛
+item.realship:horn.name=汽笛
+action.interact.realship_flare=主砲
+item.realship:flare.name=主砲風の光弾
+action.interact.realship_pulse=CIWS
+item.realship:pulse.name=CIWS風の連射
+action.interact.realship_comet=シースパロー
+item.realship:comet.name=シースパロー風の光跡
+entity.realship:shiranami.name=あたご型イージス艦 あたご 177
+item.realship:shiranami_kit.name=あたご型イージス艦 あたご 177（進水用）
+entity.realship:kuroshio.name=潜水艦 くろしお
+item.realship:kuroshio_kit.name=潜水艦 くろしお（進水用）
+entity.realship:asahi.name=いずも型護衛艦 いずも DDH-183
+item.realship:asahi_kit.name=いずも型護衛艦 いずも DDH-183（進水用）
+entity.realship:hayate.name=PL型巡視船 わかさ PL93
+item.realship:hayate_kit.name=PL型巡視船 わかさ PL93（進水用）

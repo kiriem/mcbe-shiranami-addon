@@ -1,0 +1,17 @@
+action.interact.realship_board=Board
+action.interact.realship_horn=Sound Horn
+item.realship:horn.name=Ship Horn
+action.interact.realship_flare=Flare
+item.realship:flare.name=Golden Flare
+action.interact.realship_pulse=Pulse
+item.realship:pulse.name=Pulse Lights
+action.interact.realship_comet=Comet
+item.realship:comet.name=Sky Comet
+entity.realship:shiranami.name=Atago-class Aegis Ship 177
+item.realship:shiranami_kit.name=Atago-class Aegis Ship 177 Kit
+entity.realship:kuroshio.name=Kuroshio Submarine
+item.realship:kuroshio_kit.name=Kuroshio Submarine Kit
+entity.realship:asahi.name=Izumo-class Helicopter Destroyer DDH-183 Izumo
+item.realship:asahi_kit.name=Izumo-class Helicopter Destroyer DDH-183 Izumo Kit
+entity.realship:hayate.name=Wakasa PL93 Coast Guard Patrol Ship
+item.realship:hayate_kit.name=Wakasa PL93 Coast Guard Patrol Ship Kit

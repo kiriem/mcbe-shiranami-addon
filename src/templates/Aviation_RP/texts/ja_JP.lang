@@ -1,0 +1,7 @@
+action.interact.realship_air_board=搭乗する
+entity.realship:f22.name=F-22 ラプター
+item.realship:f22_kit.name=F-22 ラプター（機体設置用）
+entity.realship:p1.name=P-1 哨戒機
+item.realship:p1_kit.name=P-1 哨戒機（機体設置用）
+entity.realship:sh60k.name=SH-60K ヘリコプター
+item.realship:sh60k_kit.name=SH-60K ヘリコプター（機体設置用）

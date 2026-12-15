@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:item": {
+    "description": {
+      "identifier": "realship:pulse",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.realship:pulse.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "realship_pulse"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.interact.realship_pulse",
+      "minecraft:cooldown": {
+        "category": "realship_pulse",
+        "duration": 1.0
+      },
+      "minecraft:custom_components": [
+        "realship:show_pulse"
+      ]
+    }
+  }
+}

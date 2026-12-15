@@ -1,0 +1,7 @@
+action.interact.realship_air_board=Board
+entity.realship:f22.name=F-22 Raptor
+item.realship:f22_kit.name=F-22 Raptor Kit
+entity.realship:p1.name=P-1 Maritime Patrol Aircraft
+item.realship:p1_kit.name=P-1 Maritime Patrol Aircraft Kit
+entity.realship:sh60k.name=SH-60K Helicopter
+item.realship:sh60k_kit.name=SH-60K Helicopter Kit

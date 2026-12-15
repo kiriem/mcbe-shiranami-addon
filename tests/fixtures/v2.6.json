@@ -1,0 +1,1233 @@
+{
+  "shiranami": {
+    "dive": "be304471a57d8c923f2742b4b244edfc3c5f7767606ac9a24c8f0fba8eb23fbe",
+    "surface": "be304471a57d8c923f2742b4b244edfc3c5f7767606ac9a24c8f0fba8eb23fbe",
+    "extents": [
+      7.561467790832636,
+      19.260799999999996,
+      59.9588125
+    ],
+    "bones": [
+      {
+        "name": "ship",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "e25d6ffc680c8e30657d578d69378ec45bce27dd96bfdc5b3d022fddae0365b7"
+      },
+      {
+        "name": "detail",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "d588ebcdff5391c785a121e8f59a145a303703604fb125e3087783fc6ed052d3"
+      },
+      {
+        "name": "bridge",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "efa38a048e96d2a260de7afa02bb6ab8c386670d2cceaa081f992563baee1d92"
+      },
+      {
+        "name": "mast",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "bfbbe6574fe6cc52cb9f02a4ced266ba4e69b9447e0164000ec25898d7ef4036"
+      },
+      {
+        "name": "scanner",
+        "pivot": [
+          0.0,
+          190.1936,
+          26.4642
+        ],
+        "shape": "caa8c8f920999086e104dab5241315644210cfaac91050aed3f2beb5a75652fb"
+      },
+      {
+        "name": "midships",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "8eac4f11257fc2ca66c76ff1734041c15b61db04602448f9ccebd1cfa558d5b5"
+      },
+      {
+        "name": "hangar",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "5349eb6a1f12ab2ee0605ca167daece29ad4cd6474fa0df024cfea423416f585"
+      },
+      {
+        "name": "ensign",
+        "pivot": [
+          40.48,
+          74.192,
+          589.1558
+        ],
+        "shape": "6939b5f8eedcdf4451079265cc9f372e795aec9537b584e1487b069120e9aff9"
+      },
+      {
+        "name": "outfit",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "b4af7a7bd06f5cd4082ef702e334ab528d53e162af6cc5b4fc4da6fb096abd99"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "cbf6b45042d75419e2ef3e0be69fd45d1cec36fabf1f033c79666e0c1be492b2"
+      },
+      {
+        "name": "cic",
+        "pivot": [
+          0,
+          4.032,
+          77.808
+        ],
+        "shape": "1d1d80e4b60acb9be491becef1ee1f7bba4fcb182e6ec87de91edcebc564f9bc"
+      },
+      {
+        "name": "cic_ceiling",
+        "pivot": [
+          0,
+          4.032,
+          77.808
+        ],
+        "shape": "94481bbe3be46b797abc309971f355a862999da61c1aac30fda0b12ef5de78a8"
+      },
+      {
+        "name": "cic_light",
+        "pivot": [
+          0,
+          23.232,
+          337.168
+        ],
+        "shape": "ed6638c64f8423dd71004b005cb621ee1c3a69347b444336bcd04767926eae27"
+      },
+      {
+        "name": "tender",
+        "pivot": [
+          48.672,
+          53.04,
+          179.1573
+        ],
+        "shape": "765120fe5036d69ab84a624df0cb9c3bd3e61bf13da14ce76d0048df109373d9"
+      }
+    ]
+  },
+  "asahi": {
+    "dive": "7065564916a0000fff6a23bed90b2419be6c3e0eb2c41fe7a757651cf46953dc",
+    "surface": "7065564916a0000fff6a23bed90b2419be6c3e0eb2c41fe7a757651cf46953dc",
+    "extents": [
+      15.59415,
+      22.136400000000002,
+      88.29484901629047
+    ],
+    "bones": [
+      {
+        "name": "ship",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "ca5ec72703ef7622f43e904776417b0bab9858eee4f5f9c289c0502282c9a47b"
+      },
+      {
+        "name": "gallery",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "deeed52e4a49c0f3893ff13010b1e104e71122e1e869b1d34b8f7822ae3194eb"
+      },
+      {
+        "name": "flightdeck",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "e762e3692822c58816442f6916c98a414410385458f4f6f56f236ede71466385"
+      },
+      {
+        "name": "island",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "e0301eef076a0880eb02d42bd452d0340133dbeac76b1aa8f1ba9a418e6f712e"
+      },
+      {
+        "name": "tower",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "259b7a003074662ad2dec75d0609d5fb5395868856cc87938dfd480338f16616"
+      },
+      {
+        "name": "scanner",
+        "pivot": [
+          0.0,
+          268.5472,
+          30.4096
+        ],
+        "shape": "9385f090adfcba614930658e59835b500ac6165d4d36d9f135f7f291d1b6fa6b"
+      },
+      {
+        "name": "stern",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "dbaae8b7785e535f6f4ec152df6e35a53bb9778e70db21e5cbe6a530314f3cb0"
+      },
+      {
+        "name": "ensign",
+        "pivot": [
+          -18.9904,
+          112.464,
+          841.9008
+        ],
+        "shape": "788f7b21b75761217be53301b2795c78b04d4363962619183c914c1767583637"
+      },
+      {
+        "name": "hangar",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "efe4cd0847650588c0c004ce631c815d60b9dddf46c7c2f1d948335e9d8a12c3"
+      },
+      {
+        "name": "lift",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "e27e961822528eff63b2f948e316e4e24a0e9b9bd832b49c1fe0c8bc9afd34cc"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "348da3db6cc7f36e3a56acb5d028359e24718273465573661ad510b165613ecf"
+      },
+      {
+        "name": "tender",
+        "pivot": [
+          178.048,
+          30.2293,
+          169.312
+        ],
+        "shape": "c4b2b719c661fd2d8b4cf885b39198a8a8aa62ad88d9d6db8181be1126539d2c"
+      }
+    ]
+  },
+  "hayate": {
+    "dive": "0e43d79d33cfd77651db59af21df465ea98a851a928005b432ba47f11b91ef54",
+    "surface": "0e43d79d33cfd77651db59af21df465ea98a851a928005b432ba47f11b91ef54",
+    "extents": [
+      4.3641,
+      11.542243749999999,
+      34.873124999999995
+    ],
+    "bones": [
+      {
+        "name": "ship",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "691a87b86a771e3bf7a2267e9706157be553322c195c74f9a5da06634f725445"
+      },
+      {
+        "name": "house",
+        "pivot": [
+          0.0,
+          -0.4176,
+          0.0
+        ],
+        "shape": "8e5dbd6e57c30b6eb5e6f12c23c69b553fd54fdfc3f5d85a516cc0353ffcbb18"
+      },
+      {
+        "name": "tower",
+        "pivot": [
+          0.0,
+          -0.4176,
+          0.0
+        ],
+        "shape": "bd0a9af24c47220366663596caf1b2334e7c4cd99e844db550807a2f6860d608"
+      },
+      {
+        "name": "scanner",
+        "pivot": [
+          0.0,
+          119.3592,
+          22.4315
+        ],
+        "shape": "10a43b73c6add83d26fa8b482447976cc82a604fce18508b4e8e4db5d1625d5b"
+      },
+      {
+        "name": "launches",
+        "pivot": [
+          0.0,
+          -0.4176,
+          0.0
+        ],
+        "shape": "2802e18bfb46858d1cc6339daa9edbb14e6403fb77c29d013909b51dd12698a1"
+      },
+      {
+        "name": "landing",
+        "pivot": [
+          0.0,
+          -0.4176,
+          0.0
+        ],
+        "shape": "4f30f6469737ec4a712d922ac331855f47420d8ad77c42b9899102d519c72390"
+      },
+      {
+        "name": "ensign",
+        "pivot": [
+          -26.6981,
+          50.8908,
+          343.6898
+        ],
+        "shape": "1abe0a8bbdc59ea3fea985b1ca1bffb821196fd49f038e1f40b65ae15f3d51ba"
+      },
+      {
+        "name": "helm",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "cbafae71a27ca212c92e4963cd0620525a61ada6f7e0702a2f3c2edea577b095"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "a10a15e47eff4bd911a767178afaa56e1c06c9e58afb57c4d4fff38441f90f82"
+      }
+    ]
+  },
+  "kuroshio": {
+    "dive": "9f9dd019fb09e4feaecd16ec1fb68632fc7a28e11119228e335e29d6cb6b1410",
+    "surface": "30db644c5bbb57db2fa5bf0dde86aed32f0b4d98a489c58faac8a623550f9397",
+    "extents": [
+      5.954000000000001,
+      10.93625,
+      33.9195
+    ],
+    "bones": [
+      {
+        "name": "ship",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "b42b69ce813457c7422e5da893007a93f7cdeee5e1eb9dc4345a7530b05a18d7"
+      },
+      {
+        "name": "casing",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "3329396edb6a3f43c38450e81e967bf4cdf911cabb06fe15e07e7cec6868fe1f"
+      },
+      {
+        "name": "sail",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "e5c8e43bd08fa5db513936c866e7b087366316d588c139627e68da7f84d558ac"
+      },
+      {
+        "name": "tail",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "e2d138600561dd189da8c0af1a0f901634944e543ac39a468e981a40515a7cb6"
+      },
+      {
+        "name": "screw",
+        "pivot": [
+          0.0,
+          -7.76,
+          321.152
+        ],
+        "shape": "07d3a4bf148311d8fea2163785087a2ae44246997d38852aca55652ebc65c211"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          -1.728,
+          0.0
+        ],
+        "shape": "fa28519064f7608c007859f53de714d52c6a8effa2c5484e4469838f42231513"
+      }
+    ]
+  },
+  "tender": {
+    "dive": "818874c248a876f90b41bc7cd612b578870e50ba6140934c9e129cd0c2968ce2",
+    "surface": "818874c248a876f90b41bc7cd612b578870e50ba6140934c9e129cd0c2968ce2",
+    "extents": [
+      1.33813125,
+      1.4655312499999997,
+      3.986604824408766
+    ],
+    "bones": [
+      {
+        "name": "ship",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "add4e660f87d8ec046aef150ec6fdcdccacd8f5ba8b3d36c054da9b7c27508e9"
+      }
+    ]
+  },
+  "sh60k": {
+    "dive": "98b2ceaf5df6681f629f6e5eda60759a168670efe69e4f745e0a7f77c13952b3",
+    "surface": "98b2ceaf5df6681f629f6e5eda60759a168670efe69e4f745e0a7f77c13952b3",
+    "extents": [
+      11.520856118647533,
+      3.881889432774784,
+      14.11640499209855
+    ],
+    "bones": [
+      {
+        "name": "airframe",
+        "pivot": [
+          0.0,
+          10.7352,
+          0.0
+        ],
+        "shape": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "cockpit_shell",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "712555aea7b0540e4d5492a0b0614c140109ab02ff8ce395ffe7c56addffee66"
+      },
+      {
+        "name": "cabin",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "fb40d8756400b6f0b45f34360d291f43da460c2c91ec0d88592359b864086ebd"
+      },
+      {
+        "name": "boom",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "34b91e983343ecaf88d0904e345fd7d3fc11756be6146fd3c1cb2ee1a4190b50"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "cedc4380c63f74ec97b3afad9bbd517739fb218ce1964965f37009a5c7afa408"
+      },
+      {
+        "name": "transmission",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "ca27142ce5b23f5bd346cff509679fcdc742335502985bbbee1bf2b4bf6337f8"
+      },
+      {
+        "name": "rotor",
+        "pivot": [
+          0.0,
+          49.7448,
+          20.6319
+        ],
+        "shape": "20d1f657048f66f3a29f4f88be67f005926f891896e729b9f3eb8615954ea3ba"
+      },
+      {
+        "name": "tailhub",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "9c93bebfb108a0f35518819503806db509cd77de004a653fafea1dd7959c6928"
+      },
+      {
+        "name": "tailrotor",
+        "pivot": [
+          -4.86,
+          42.7203,
+          134.9378
+        ],
+        "shape": "b65854746966fba092388af72ee3a06819f6ae8845f4c2333c23f1c5ca1588a6"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "1d5460e13fa2636eedb0cc7e861a7701dea148d64e15ae5effdd6bc9c835b57d"
+      }
+    ]
+  },
+  "f22": {
+    "dive": "bab8232bc510f1fe28b01b8ff181e973e49b63674c9815d39b61ee0bde2d59d7",
+    "surface": "bab8232bc510f1fe28b01b8ff181e973e49b63674c9815d39b61ee0bde2d59d7",
+    "extents": [
+      8.453585749564123,
+      3.1843500000000002,
+      11.661589292114968
+    ],
+    "bones": [
+      {
+        "name": "airframe",
+        "pivot": [
+          0.0,
+          21.712,
+          0.0
+        ],
+        "shape": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "cockpit_shell",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "04b580406b6878423c84304b1f49bfad77de52ea3869a234291af377a4498f11"
+      },
+      {
+        "name": "spine",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "08d6426512b1abc39836c9bd7465ad19355b2bb0b94aa1d7c5f9ace3ac2ac01b"
+      },
+      {
+        "name": "shoulders",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "4caff103c535d8ae61cdd44a6c530af4fc0da1878a116f64810c0f9a88e67239"
+      },
+      {
+        "name": "wings",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "1e4f8e9ac0cb051b8133a6b7928b56bb5e88147feac9c03f794165626ae25b62"
+      },
+      {
+        "name": "fins",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "5a1855364c660bfbb738e824b0f5742d23bf9a10c320f71f5d039de2dc681c30"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          14.6832,
+          40.48
+        ],
+        "shape": "e994f51f3660893d7a42377b15ece56844bab3f27fb46733169326096b9f70ce"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "f9de7dc62bbc7356ffb0100c4a5e10ad30f847493a3c6d84cfbdd1d7b86bb746"
+      }
+    ]
+  },
+  "p1": {
+    "dive": "3926b433cc5301321c9785908d6e4c7022c3ae2586c2e2856c6b45812f4e51ca",
+    "surface": "3926b433cc5301321c9785908d6e4c7022c3ae2586c2e2856c6b45812f4e51ca",
+    "extents": [
+      22.40085,
+      7.79125,
+      23.359375
+    ],
+    "bones": [
+      {
+        "name": "airframe",
+        "pivot": [
+          0.0,
+          32.5496,
+          0.0
+        ],
+        "shape": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "cockpit_shell",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "da5fbfe6788830ad07b0386959be9af00f5e21be1e98841f225b1b18d1e93e71"
+      },
+      {
+        "name": "cabin",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "15c8b6cea53cda491b23e0d4d8ffd3d3554aff8567e80bc3587e8ffcb841c8f4"
+      },
+      {
+        "name": "planes",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "1309d04487599305b37671616b69f70f91a656429b43927379c15de31d1d8cda"
+      },
+      {
+        "name": "fin",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "17a8a4656327f4a6b8adcfec53b12098b8ae348309314d4070c54a88d20de723"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          29.7528,
+          77.9608
+        ],
+        "shape": "8ebe94fde5e136980e4a4ad2a415279be560708fced243c8b77690d73ed5e5b7"
+      },
+      {
+        "name": "finish21",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "0adee3ff42fbcccf1c3672187569ca6d0853b0fa9a90d4d85e623ffd40a1051b"
+      }
+    ]
+  },
+  "mogami": {
+    "dive": "d4b52076550287f87a5c68fadcb7b39d68bdf2c56033e47133d935fa992fa7d9",
+    "surface": "d4b52076550287f87a5c68fadcb7b39d68bdf2c56033e47133d935fa992fa7d9",
+    "extents": [
+      7.16429502286226,
+      18.13832459595873,
+      45.276816338860215
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "14bf88a706034a07b34d905f6513107e568abbae8b92dcad97c338755dd6f91e"
+      }
+    ]
+  },
+  "osumi": {
+    "dive": "4a2f7bd259499dc964d116505984573667eecbcc1a9a037a8ad3bf61444e2313",
+    "surface": "4a2f7bd259499dc964d116505984573667eecbcc1a9a037a8ad3bf61444e2313",
+    "extents": [
+      12.233,
+      18.226352039155238,
+      66.08233732811806
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "0b28d1189ede53646173496791a09494463dad637bf15b2215b9f9c7989cac94"
+      },
+      {
+        "name": "ramp",
+        "pivot": [
+          0.0,
+          62.544,
+          665.6
+        ],
+        "shape": "20521b109dff5fa294739438b22593b00329a37c085d070d2c0cf3a2dcf90aab"
+      }
+    ]
+  },
+  "lcac": {
+    "dive": "8d13dad86a9f1c38744f8a96505c5d1d936ee0c46303e7652424317b42c214ba",
+    "surface": "8d13dad86a9f1c38744f8a96505c5d1d936ee0c46303e7652424317b42c214ba",
+    "extents": [
+      9.581,
+      5.5679,
+      14.3949
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "98ab4248619fd5ee94793d72307cb16831b6fd2c0946c9d03b08c402464fbbd7"
+      },
+      {
+        "name": "fan_left",
+        "pivot": [
+          -49.9408,
+          46.424,
+          76.5024
+        ],
+        "shape": "a42eaacd16a2f044544e1f8d79ca2a240c0c6e7e6d1561ca32ce58654cd02150"
+      },
+      {
+        "name": "fan_right",
+        "pivot": [
+          49.9408,
+          46.424,
+          76.5024
+        ],
+        "shape": "cb4d13b253e14d35f74bf468afc480cffa54281038484d5d9ad67ab4d04b22c2"
+      },
+      {
+        "name": "ramp",
+        "pivot": [
+          0.0,
+          20.736,
+          124.8
+        ],
+        "shape": "12d2a2b15b9aad8e99fa5a1f538cbd7da94aa7d994acdcef1c3a3dee5e96f78e"
+      }
+    ]
+  },
+  "shirase": {
+    "dive": "642f00a1676db9b9def3ee5088d4c7c7c7386be0ba95c05f6330a6f38cfb0c80",
+    "surface": "642f00a1676db9b9def3ee5088d4c7c7c7386be0ba95c05f6330a6f38cfb0c80",
+    "extents": [
+      9.738301837372706,
+      18.590636313677205,
+      47.884340394795856
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "8203198231dcf32b9b9c70dc5677fad5450084890a806eb0bf0c99e6db6b5620"
+      }
+    ]
+  },
+  "f35b": {
+    "dive": "64715a42397008be28e85af62cccf28305cb854227b245d4d8dab94132164a81",
+    "surface": "64715a42397008be28e85af62cccf28305cb854227b245d4d8dab94132164a81",
+    "extents": [
+      6.84365,
+      3.143175770571188,
+      10.204525
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "99ea5acbca3fc9112754c38804dc6cae2901a440d9ccf0c679f97e9ad22a0844"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          12.512,
+          25.76
+        ],
+        "shape": "154bf4d8e80247854f51d17c0ac3c6ec26eaad6c7356f87f5aff65812aaa2643"
+      }
+    ]
+  },
+  "f15j": {
+    "dive": "279bae0fbfe2cfcdf9aeabcc30128d358f5a2719cd7b3017a027ef9ce1d86447",
+    "surface": "279bae0fbfe2cfcdf9aeabcc30128d358f5a2719cd7b3017a027ef9ce1d86447",
+    "extents": [
+      8.25815,
+      3.293008502413201,
+      12.260738306051369
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "3d79ef03570a69885afeb58a72bc06c31f9a495f8eefef8c88a9fc1586f5af8c"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          12.512,
+          25.76
+        ],
+        "shape": "2b6ad5af5197edc59910377e48f01c8a2f4219f55b50a0be658fa2a739cbeb03"
+      }
+    ]
+  },
+  "c2": {
+    "dive": "89f1a4a7096704636f206b3b109f8131c4fcdeb4d064e24e35c6ce2c3c19f270",
+    "surface": "89f1a4a7096704636f206b3b109f8131c4fcdeb4d064e24e35c6ce2c3c19f270",
+    "extents": [
+      25.71055,
+      8.888349999999999,
+      23.039601359302804
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "53efe351e4101b5b4bc8a59c5e4ad956077540fd45ba8174b759276678b79433"
+      },
+      {
+        "name": "ramp",
+        "pivot": [
+          0.0,
+          9.936,
+          193.2
+        ],
+        "shape": "81b6d7eabf4b558c9b106008f6ad2bb8a54fa83e25318fd260c0429ce3ae6156"
+      }
+    ]
+  },
+  "v22": {
+    "dive": "fa1a997fbb4a095ed6676ba047bbf997aaf03c41f2eaef1371299865ffbf62a5",
+    "surface": "fa1a997fbb4a095ed6676ba047bbf997aaf03c41f2eaef1371299865ffbf62a5",
+    "extents": [
+      20.202398982715792,
+      6.3801000000000005,
+      13.775400000000001
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "f5d0847fba18d3cab85f636844c7dca3cf2029242ef8a560c24fbaa69171c32d"
+      },
+      {
+        "name": "ramp",
+        "pivot": [
+          0.0,
+          11.664,
+          146.232
+        ],
+        "shape": "e20f23294ce5be182b2eea74bd965b5e29b1eb7fe32e88e86d422aa68c8f482e"
+      },
+      {
+        "name": "tilt_left",
+        "pivot": [
+          -106.488,
+          54.432,
+          65.34
+        ],
+        "shape": "64976a716c849eb11a8e2fa8cf3d5074258c636ea54d8016ae6f268b5dadb444"
+      },
+      {
+        "name": "rotor_left",
+        "pivot": [
+          -106.488,
+          98.928,
+          65.34
+        ],
+        "shape": "36c3564dfdd20e0ce438f9d4131173165de32e61e2f25601e08728ba97459a7e"
+      },
+      {
+        "name": "tilt_right",
+        "pivot": [
+          106.488,
+          54.432,
+          65.34
+        ],
+        "shape": "b044a5e9a7516fad3c8cafe3597430b630c1e2633a4d6b2387e98791c614ed0c"
+      },
+      {
+        "name": "rotor_right",
+        "pivot": [
+          106.488,
+          98.928,
+          65.34
+        ],
+        "shape": "eda53dd5ebdbf2af53d9ef06dbfbdbb4d26b71d02b4ca87cb7535063fdbd0b93"
+      }
+    ]
+  },
+  "ch47": {
+    "dive": "e7f6ec9f322d620fc27c1c183d2ca31e4694298e48c5a9d04d68af0a1aab808d",
+    "surface": "e7f6ec9f322d620fc27c1c183d2ca31e4694298e48c5a9d04d68af0a1aab808d",
+    "extents": [
+      13.3406875,
+      5.6214,
+      20.23388671426613
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "c3449f2cd4a339b86e3c4132faefdc7777876b6932bd98fad62f76f474a7e46d"
+      },
+      {
+        "name": "ramp",
+        "pivot": [
+          0.0,
+          11.664,
+          146.232
+        ],
+        "shape": "e20f23294ce5be182b2eea74bd965b5e29b1eb7fe32e88e86d422aa68c8f482e"
+      },
+      {
+        "name": "front",
+        "pivot": [
+          0.0,
+          72.1008,
+          1.9224
+        ],
+        "shape": "fcefee1326691566fe167c36a94fe272a293c7d8945f78070f708ba76fac8817"
+      },
+      {
+        "name": "aft",
+        "pivot": [
+          0.0,
+          86.7888,
+          138.672
+        ],
+        "shape": "e6c44026817f9a5971ed55b5ae2edf66349e462558aebf6e8a96a7f10253c39d"
+      }
+    ]
+  },
+  "blue": {
+    "dive": "1e4eaba83c0d1748397cb951bf49b50fbabef69acca40201fcd1b1bbe388c2eb",
+    "surface": "1e4eaba83c0d1748397cb951bf49b50fbabef69acca40201fcd1b1bbe388c2eb",
+    "extents": [
+      22.52045,
+      2.9462999999999995,
+      14.59979209421983
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "a522d17dc58441e5bb4e6e5a9b7b797691cf59619296a133b07114d8bcc9136d"
+      },
+      {
+        "name": "gear",
+        "pivot": [
+          0.0,
+          12.512,
+          25.76
+        ],
+        "shape": "32306ad8905535a7a026d78db225f6e7212fc9867c2ae2d8c13b01e9563562c1"
+      },
+      {
+        "name": "wing0",
+        "pivot": [
+          -128.8,
+          0.0,
+          92.0
+        ],
+        "shape": "8e30c46e9271d7622b5142cc2df87a277f122884348f8c39d7991a51faef1e63"
+      },
+      {
+        "name": "wing2",
+        "pivot": [
+          128.8,
+          0.0,
+          92.0
+        ],
+        "shape": "5eddf73622c486ce80ca1e8dc395d859209fc9b2a807149f634cce2d06ed4322"
+      }
+    ]
+  },
+  "hmv": {
+    "dive": "c9b1f089b5772ae0214b07f16e8f93d5f7ed7858412fb272c5da532f2c887437",
+    "surface": "c9b1f089b5772ae0214b07f16e8f93d5f7ed7858412fb272c5da532f2c887437",
+    "extents": [
+      2.554,
+      2.911,
+      4.753
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "df92a9ff1dba026bc693cde7a4786220ec44ca1fb4d64722e2a1b179752470fc"
+      }
+    ]
+  },
+  "truck": {
+    "dive": "bc804e975569e2c012b861f7d6e274faa3f72ac2533b0aca8a1d0110d4279a00",
+    "surface": "bc804e975569e2c012b861f7d6e274faa3f72ac2533b0aca8a1d0110d4279a00",
+    "extents": [
+      2.764,
+      3.1229999999999998,
+      6.6610000000000005
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "3a470f28901da1a5069b9d8734c6439c2e64237b1f4d5487fa2d968f358058d9"
+      }
+    ]
+  },
+  "tug": {
+    "dive": "098bdc9c5348004f10b0eb9d06af25cc5a5d6a9a2677d3a3ea94ab4cd62e3974",
+    "surface": "098bdc9c5348004f10b0eb9d06af25cc5a5d6a9a2677d3a3ea94ab4cd62e3974",
+    "extents": [
+      2.1950000000000003,
+      2.2199999999999998,
+      3.8920000000000003
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "bc59d65916bafbbe143127006a345a3f358456266c10ffc3807ddb472a0c8a42"
+      }
+    ]
+  },
+  "tanker": {
+    "dive": "95cfbcbba28f4a2d7d7e9af43c893d7f89f663f71f8291b68d10f1179183d856",
+    "surface": "95cfbcbba28f4a2d7d7e9af43c893d7f89f663f71f8291b68d10f1179183d856",
+    "extents": [
+      2.764,
+      3.2410000000000005,
+      6.6610000000000005
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "ec0513f69f7706fb328c8bcd7893df874672c5212ab83ec255d689dfe1e759cb"
+      }
+    ]
+  },
+  "medic": {
+    "dive": "259e85e06e2784af871122ee57f881f74ee4f422cbb41cfbec3e2a773dcca91c",
+    "surface": "259e85e06e2784af871122ee57f881f74ee4f422cbb41cfbec3e2a773dcca91c",
+    "extents": [
+      2.554,
+      2.512,
+      5.6965
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "048557906ba7cc45b8f4b86245ae3134aeea3d2579b1dbc6b579e751ea3b9672"
+      }
+    ]
+  },
+  "amphib": {
+    "dive": "ca20c93c85ccafc00465458cc10e715b0ff2cbb5612adeb9cfe1334a9166f059",
+    "surface": "ca20c93c85ccafc00465458cc10e715b0ff2cbb5612adeb9cfe1334a9166f059",
+    "extents": [
+      2.704,
+      3.034,
+      5.931603513466811
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "ce1758cd6f6aebeaacadafa15553e83058bba32d6b86040998a24951b047e755"
+      }
+    ]
+  },
+  "asazuki": {
+    "dive": "7aad28130109cf13b6a78a871e75e6d2b5fbc70be6259b91082af2c7e60d73bb",
+    "surface": "7aad28130109cf13b6a78a871e75e6d2b5fbc70be6259b91082af2c7e60d73bb",
+    "extents": [
+      6.1701125,
+      16.127208948780265,
+      53.79215158809674
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "shape": "0e8dd89d3424aa3a2fb100d25166d934c44b5b6755182f987303cbdfe0b33cae"
+      }
+    ]
+  },
+  "mh225": {
+    "dive": "bde93b9b6df991a998d31455607cac0643af45069702f00ae709167fc40d711a",
+    "surface": "bde93b9b6df991a998d31455607cac0643af45069702f00ae709167fc40d711a",
+    "extents": [
+      11.176129021198665,
+      3.554016277311037,
+      14.030673478137846
+    ],
+    "bones": [
+      {
+        "name": "base",
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "6129c3b94436ce63df2a70595b6685afca496ceaa344018732fca0c7efcaa62d"
+      },
+      {
+        "name": "rotor_main",
+        "pivot": [
+          0.0,
+          53.4384,
+          24.84
+        ],
+        "shape": "3aa3ef04473660748533386121ee8b8d7a2375d31d1fe221f0069d7302502fb4"
+      },
+      {
+        "name": "tailrotor",
+        "pivot": [
+          -5.5512,
+          38.8943,
+          137.9754
+        ],
+        "shape": "81a3b0a7ec00beb2bdfb72b3e3355e60e5428df7793eb5ae5e04551587212cbf"
+      }
+    ]
+  }
+}

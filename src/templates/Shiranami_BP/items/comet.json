@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:item": {
+    "description": {
+      "identifier": "realship:comet",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.realship:comet.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "realship_comet"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.interact.realship_comet",
+      "minecraft:cooldown": {
+        "category": "realship_comet",
+        "duration": 1.8
+      },
+      "minecraft:custom_components": [
+        "realship:show_comet"
+      ]
+    }
+  }
+}

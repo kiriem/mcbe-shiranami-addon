@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "realship_aviation",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "realship_f22": {
+      "textures": "textures/items/realship_f22"
+    },
+    "realship_p1": {
+      "textures": "textures/items/realship_p1"
+    },
+    "realship_sh60k": {
+      "textures": "textures/items/realship_sh60k"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.realship.kuroshio": {
+      "loop": true,
+      "bones": {
+        "ship": {
+          "rotation": [
+            "query.is_in_water * math.clamp(query.ground_speed - 0.2, 0.0, 1.0) * math.sin(query.life_time * 52.0) * 0.18",
+            0,
+            "query.is_in_water * math.clamp(query.ground_speed - 0.2, 0.0, 1.0) * math.sin(query.life_time * 66.0) * 0.54"
+          ]
+        },
+        "screw": {
+          "rotation": [
+            0,
+            0,
+            "math.mod(query.modified_distance_moved * 165.0, 360.0)"
+          ]
+        }
+      }
+    }
+  }
+}

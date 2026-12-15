@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.realship.sh60k.flight": {
+      "loop": true,
+      "bones": {
+        "airframe": {
+          "rotation": [
+            "variable.clear_view ? 0.0 : variable.pitch",
+            0,
+            "variable.clear_view ? 0.0 : variable.bank"
+          ]
+        },
+        "rotor": {
+          "rotation": [
+            0,
+            "variable.angle",
+            0
+          ]
+        },
+        "tailrotor": {
+          "rotation": [
+            "-variable.angle * 2.0",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

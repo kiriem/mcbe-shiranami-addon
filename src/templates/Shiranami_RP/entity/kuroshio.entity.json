@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "realship:kuroshio",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/realship/atlas_62f23a8d3cce0555"
+      },
+      "geometry": {
+        "default": "geometry.realship.kuroshio.v5a7c9d6470dc"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "sailing": "animation.realship.kuroshio",
+        "wake": "controller.animation.realship.wake"
+      },
+      "particle_effects": {
+        "foam": "realship:foam"
+      },
+      "scripts": {
+        "animate": [
+          "sailing",
+          "wake"
+        ]
+      }
+    }
+  }
+}

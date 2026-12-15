@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "realship:sh60k",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/realship/air_d645cad8990b9cb2"
+      },
+      "geometry": {
+        "default": "geometry.realship.sh60k.v7907a3bd4110"
+      },
+      "render_controllers": [
+        "controller.render.realship.cockpit.sh60k"
+      ],
+      "animations": {
+        "flight": "animation.realship.sh60k.flight"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.pitch = 0.0;",
+          "variable.bank = 0.0;",
+          "variable.rpm = 0.0;",
+          "variable.angle = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.clear_view = query.has_player_rider && query.distance_from_camera < 4.25;",
+          "variable.airborne = query.has_player_rider && !query.is_on_ground;",
+          "variable.pitch = math.lerp(variable.pitch, variable.airborne ? math.clamp(query.ground_speed * 0.65, -10.0, 10.0) : 0.0, math.min(1.0, query.delta_time * 4.0));",
+          "variable.bank = math.lerp(variable.bank, variable.airborne ? math.clamp(-query.yaw_speed * 0.11, -13.0, 13.0) : 0.0, math.min(1.0, query.delta_time * 4.0));",
+          "variable.rpm = math.clamp(variable.rpm + (query.has_player_rider ? 0.63 : -0.42) * query.delta_time, 0.0, 1.0);",
+          "variable.angle = math.mod(variable.angle + query.delta_time * 537.0 * variable.rpm, 360.0);"
+        ],
+        "animate": [
+          "flight"
+        ]
+      }
+    }
+  }
+}

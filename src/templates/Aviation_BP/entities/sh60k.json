@@ -1,0 +1,101 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "realship:sh60k",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "realship_aircraft",
+          "inanimate"
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:collision_box": {
+        "width": 1.42,
+        "height": 1.86
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:health": {
+        "value": 39,
+        "max": 39
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/sh60k.json"
+      },
+      "minecraft:can_fly": {},
+      "minecraft:movement": {
+        "value": 0.042
+      },
+      "minecraft:flying_speed": {
+        "value": 0.042
+      },
+      "minecraft:navigation.float": {
+        "can_path_over_water": true,
+        "avoid_water": true
+      },
+      "minecraft:movement.hover": {},
+      "minecraft:body_rotation_always_follows_head": {},
+      "minecraft:free_camera_controlled": {
+        "strafe_speed_modifier": 0.86,
+        "backwards_movement_modifier": 0.58
+      },
+      "minecraft:vertical_movement_action": {
+        "vertical_velocity": 0.42
+      },
+      "minecraft:rideable": {
+        "seat_count": 2,
+        "controlling_seat": 0,
+        "family_types": [
+          "player"
+        ],
+        "pull_in_entities": false,
+        "interact_text": "action.interact.realship_air_board",
+        "seats": [
+          {
+            "position": [
+              -0.318,
+              0.497,
+              0
+            ],
+            "min_rider_count": 0,
+            "max_rider_count": 2,
+            "third_person_camera_radius": 12
+          },
+          {
+            "position": [
+              0.318,
+              0.497,
+              0
+            ],
+            "min_rider_count": 2,
+            "max_rider_count": 2,
+            "third_person_camera_radius": 12
+          }
+        ]
+      }
+    }
+  }
+}

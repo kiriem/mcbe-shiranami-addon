@@ -1,0 +1,113 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "realship:shiranami",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "realship",
+          "inanimate"
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:collision_box": {
+        "width": 5.7,
+        "height": 2.55
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:health": {
+        "value": 80,
+        "max": 80
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/shiranami.json"
+      },
+      "minecraft:behavior.rise_to_liquid_level": {
+        "priority": 0,
+        "liquid_y_offset": 0.38,
+        "rise_delta": 0.08,
+        "sink_delta": 0.04
+      },
+      "minecraft:navigation.walk": {
+        "can_sink": false
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:movement": {
+        "value": 0.017
+      },
+      "minecraft:underwater_movement": {
+        "value": 0.4675
+      },
+      "minecraft:input_ground_controlled": {},
+      "minecraft:rideable": {
+        "seat_count": 3,
+        "controlling_seat": 0,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.realship_board",
+        "pull_in_entities": false,
+        "seats": [
+          {
+            "position": [
+              0,
+              7.02,
+              0
+            ],
+            "min_rider_count": 0,
+            "max_rider_count": 3,
+            "third_person_camera_radius": 39
+          },
+          {
+            "position": [
+              -1.14,
+              7.02,
+              0
+            ],
+            "min_rider_count": 2,
+            "max_rider_count": 3,
+            "third_person_camera_radius": 39
+          },
+          {
+            "position": [
+              1.14,
+              7.02,
+              0
+            ],
+            "min_rider_count": 3,
+            "max_rider_count": 3,
+            "third_person_camera_radius": 39
+          }
+        ],
+        "dismount_mode": "on_top_center"
+      }
+    }
+  }
+}

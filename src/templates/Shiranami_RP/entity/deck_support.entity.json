@@ -1,0 +1,12 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "realship:deck_support",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/realship_empty" },
+      "geometry": { "default": "geometry.realship.deck_support" },
+      "render_controllers": [ "controller.render.default" ]
+    }
+  }
+}

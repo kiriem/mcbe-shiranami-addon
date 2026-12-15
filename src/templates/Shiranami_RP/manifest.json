@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "しらなみ艦隊 | Realship RP • 潜航版 v1.10.1",
+    "description": "あたご・くろしお・いずも・わかさ | 潜航対応",
+    "uuid": "26366ca6-2a5b-4432-bfc4-e1caea641e71",
+    "version": [
+      1,
+      10,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      130
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b20ecb74-9266-47a2-970d-4979f05043ea",
+      "version": [
+        1,
+        10,
+        1
+      ]
+    }
+  ]
+}

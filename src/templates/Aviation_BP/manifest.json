@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "しらなみ艦隊 航空隊 | Realship Aviation BP v1.2.1",
+    "description": "F-22 / P-1 / SH-60K • v1.2.1",
+    "uuid": "e46a8c47-b504-4b86-bb8f-71f12427ac95",
+    "version": [
+      1,
+      2,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      110
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "c86ea6f0-efa2-4a7f-8e2d-97134306e449",
+      "version": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/raptor.js",
+      "uuid": "a34fce3d-50c9-45cd-ae27-7b21874788d1",
+      "version": [
+        1,
+        2,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "606e564d-430b-40a8-886c-4a4ae37b4d57",
+      "version": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.18.0"
+    }
+  ]
+}

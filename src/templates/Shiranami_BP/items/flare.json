@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:item": {
+    "description": {
+      "identifier": "realship:flare",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.realship:flare.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "realship_flare"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.interact.realship_flare",
+      "minecraft:cooldown": {
+        "category": "realship_flare",
+        "duration": 1.1
+      },
+      "minecraft:custom_components": [
+        "realship:show_flare"
+      ]
+    }
+  }
+}

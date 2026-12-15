@@ -1,0 +1,219 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "realship:kuroshio",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "realship",
+          "inanimate"
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:collision_box": {
+        "width": 3.68,
+        "height": 1.77
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:health": {
+        "value": 65,
+        "max": 65
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/kuroshio.json"
+      },
+      "minecraft:movement": {
+        "value": 0.06375
+      },
+      "minecraft:underwater_movement": {
+        "value": 0.119
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "controlling_seat": 0,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.realship_board",
+        "pull_in_entities": false,
+        "seats": [
+          {
+            "position": [
+              0,
+              4.435,
+              0
+            ],
+            "min_rider_count": 0,
+            "max_rider_count": 1,
+            "third_person_camera_radius": 23
+          }
+        ],
+        "dismount_mode": "on_top_center",
+        "on_rider_enter_event": "realship:board",
+        "on_rider_exit_event": "realship:surface"
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "total_supply": 15
+      }
+    },
+    "component_groups": {
+      "realship:afloat": {
+        "minecraft:behavior.rise_to_liquid_level": {
+          "priority": 0,
+          "liquid_y_offset": 0.38,
+          "rise_delta": 0.08,
+          "sink_delta": 0.04
+        },
+        "minecraft:navigation.walk": {
+          "can_sink": false
+        },
+        "minecraft:movement.basic": {},
+        "minecraft:input_ground_controlled": {}
+      },
+      "realship:dive": {
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 0.35,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:navigation.generic": {
+          "can_sink": false,
+          "can_swim": true,
+          "can_walk": false,
+          "can_breach": false
+        },
+        "minecraft:movement.sway": {
+          "sway_amplitude": 0
+        },
+        "minecraft:underwater_mount_breathing": {},
+        "minecraft:mob_effect": {
+          "mob_effect": "water_breathing",
+          "effect_range": 7,
+          "effect_time": 4,
+          "entity_filter": {
+            "all_of": [
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              {
+                "test": "is_riding_self",
+                "subject": "other"
+              }
+            ]
+          }
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "in_water",
+                "subject": "self",
+                "value": false
+              },
+              "event": "realship:dry"
+            }
+          ]
+        }
+      },
+      "realship:waiting": {
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "in_water",
+                "subject": "self",
+                "value": true
+              },
+              "event": "realship:submerge"
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "realship:afloat"
+          ]
+        }
+      },
+      "realship:board": {
+        "add": {
+          "component_groups": [
+            "realship:waiting"
+          ]
+        }
+      },
+      "realship:submerge": {
+        "remove": {
+          "component_groups": [
+            "realship:waiting",
+            "realship:afloat"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "realship:dive"
+          ]
+        }
+      },
+      "realship:dry": {
+        "remove": {
+          "component_groups": [
+            "realship:dive"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "realship:afloat",
+            "realship:waiting"
+          ]
+        }
+      },
+      "realship:surface": {
+        "remove": {
+          "component_groups": [
+            "realship:dive",
+            "realship:waiting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "realship:afloat"
+          ]
+        }
+      }
+    }
+  }
+}

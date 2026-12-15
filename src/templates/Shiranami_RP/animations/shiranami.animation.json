@@ -1,0 +1,15 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.realship.sailing": {
+      "loop": true,
+      "bones": {
+        "ship": {
+          "rotation": ["query.is_in_water * math.clamp(query.ground_speed - 0.2, 0.0, 1.0) * math.sin(query.life_time * 52.0) * 0.18", 0, "query.is_in_water * math.clamp(query.ground_speed - 0.2, 0.0, 1.0) * math.sin(query.life_time * 66.0) * 0.54"]
+        },
+        "scanner": {"rotation": [0, "math.mod(query.life_time * 90.0, 360.0)", 0]},
+        "ensign": {"rotation": [0, "math.sin(query.life_time * 224.0) * 9.0 + math.sin(query.life_time * 360.0) * 4.0", 0]}
+      }
+    }
+  }
+}
