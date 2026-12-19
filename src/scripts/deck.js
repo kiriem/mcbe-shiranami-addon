@@ -403,7 +403,9 @@ export function berthView(ship) {
     const [bow,stern]=ship.typeId==="realship:kuroshio"?[-10.5,15.7]:[rows[0][0],rows[rows.length-1][0]];
     const center=base.world(plan.center??0,.36,(bow+stern)/2);
     center.y+=Math.max(10,6+(stern-bow)*base.sz*1.04);
-    return {location:center,rotation:{x:89.9,y:ship.getRotation().y}};
+    // Track the hull's midpoint, keeping north (-Z) up and east (+X) right.
+    // Looking straight down keeps both grid axes parallel to the screen edges.
+    return {location:center,rotation:{x:90,y:180}};
 }
 
 export function returnToBridge(player,ship) {

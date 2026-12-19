@@ -13,7 +13,8 @@ for (const edition of ["Fleet", "Surface"]) {
     const system = {runInterval(fn,n) {assert.equal(n,1); this.tick=fn;}};
     let players = [];
     const world = {getAllPlayers: () => players};
-    runInNewContext(source.replace(/^import .*$/gm,''),{system,world,issueHorn:()=>"",issueLights:()=>""});
+    let guide="";
+    runInNewContext(source.replace(/^import .*$/gm,''),{system,world,issueHorn:()=>"",issueLights:()=>"",berthGuide:()=>guide});
     function rider(ship, id) {
         const messages=[];
         const player={id,messages,onScreenDisplay:{setActionBar:v=>messages.push(v)},
@@ -81,6 +82,16 @@ for (const edition of ["Fleet", "Surface"]) {
     for (const p of drivers) p.forward=0;
     for(let i=0;i<10;i++)tick(0);assert.ok(ships[2].v.z>.06);for(let i=0;i<100;i++)tick(0);
     assert.ok(ships[2].v.z<.001);
+    // The alignment guide remains available at a standstill. Crossing a
+    // speed sample boundary or closing the view must not corrupt the average.
+    guide="北↑  東まで右 1.2°";
+    const prior=drivers[2].messages.length;
+    for(let i=0;i<10;i++) tick(0);
+    assert.equal(drivers[2].messages.length,prior+5);
+    assert.ok(drivers[2].messages.at(-1).includes(guide+"  §f0.0 b/s"));
+    guide="";
+    for(let i=0;i<10;i++) tick(0);
+    assert.equal(drivers[2].messages.length,prior+5);
     const savedCalls=ships[2].calls;
     ships[2].isInWater=false;
     drivers[2].forward=1;

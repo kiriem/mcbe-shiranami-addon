@@ -27,6 +27,20 @@ function setView(p,e,mode) {
     clearView(p);
     if (mode) views.set(p.id,{id:e.id,mode});
 }
+// The helm remains manual. Use the hull's actual yaw, even while the player
+// looks elsewhere, and show the shortest correction to a cardinal heading.
+export function berthGuide(p,ship) {
+    const view=views.get(p.id);
+    if (view?.mode!=="top" || view.id!==ship.id) return "";
+    const heading=(ship.getRotation().y+540)%360;
+    const quarter=Math.round(heading/90);
+    const direction=["北","東","南","西"][quarter%4];
+    const delta=quarter*90-heading;
+    const angle=Math.abs(delta).toFixed(1);
+    const alignment=angle==="0.0" ? "§a"+direction+"向き  0.0°" :
+        "§f"+direction+"まで"+(delta>0?"右":"左")+" "+angle+"°";
+    return "§b北↑  "+alignment+(view.depth===undefined?"":"  §f深度 "+view.depth+" b");
+}
 function bridge(p,e) {
     const here=riding(p);
     if (here?.id===e.id) {
@@ -115,7 +129,8 @@ async function panel(p) {
     }
     button(p.getDynamicProperty("realship:quiet")?"エンジン音をオン":"エンジン音をオフ",()=>p.setDynamicProperty("realship:quiet",!p.getDynamicProperty("realship:quiet")));
     button(p.getDynamicProperty("realship:low")?"通常エフェクトに戻す":"軽量表示に切替",()=>p.setDynamicProperty("realship:low",!p.getDynamicProperty("realship:low")));
-    form.body((e?e.typeId+"   /   "+Math.round(speed(e))+" b/s":"乗り物に近づくか搭乗してください")+"\n"+(k==="tender"?"母艦中央の舷側で停止すると回収できます。":boats[k]&&p.isFlying?"飛行を解除してから甲板メニューを開いてください。":boats[k]&&riding(p)?"上から見ると艦首が画面の上を向きます。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。"));
+    const hint=boats[k]&&riding(p)?"上空視点は北が上です。ブロックに沿うまでの角度を表示します。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。";
+    form.body((e?e.typeId+"   /   "+Math.round(speed(e))+" b/s":"乗り物に近づくか搭乗してください")+"\n"+(k==="tender"?"母艦中央の舷側で停止すると回収できます。":boats[k]&&p.isFlying?"飛行を解除してから甲板メニューを開いてください。":hint));
     const result=await form.show(p);
     if (result.canceled) return;
     if (e && (!e.isValid() || p.dimension.id!==e.dimension.id || dist(p.location,e.location)>(boats[k]?69:46) || (riding(p)&&riding(p).id!==e.id))) return;
@@ -143,11 +158,14 @@ function issue(p) {
         tell(p,"持ち物に運用端末を追加しました");
     }
 }
-function depth(p,e,age,scope) {
+function depth(p,e,age,view) {
+    const scope=view?.mode==="scope";
     const a=e.location;let y=Math.floor(a.y);
     for (;y<Math.min(e.dimension.heightRange.max-1,a.y+96);y++) if (!e.dimension.getBlock({x:a.x,y,z:a.z})?.isLiquid) break;
     if (scope) p.camera.setCamera("minecraft:free",{location:{x:a.x,y:y+1.39,z:a.z},rotation:{x:0,y:p.getRotation().y}});
-    if (age%10===4) tell(p,"深度 "+Math.max(0,y-a.y).toFixed(1)+" b   "+Math.round(speed(e))+" b/s"+(scope?"   潜望鏡":""));
+    const value=Math.max(0,y-a.y).toFixed(1);
+    if (view?.mode==="top") view.depth=value;
+    else if (age%10===4) tell(p,"深度 "+value+" b   "+Math.round(speed(e))+" b/s"+(scope?"   潜望鏡":""));
 }
 function runway(e) {
     const f=frame(e);
@@ -177,9 +195,9 @@ function effects(p,e,s,t) {
     };
     const family=b?"marine":a?rotors.includes(k)?"rotor":"air":"road";
     engine(p,s,family,v);
-    const mode=views.get(p.id)?.mode;
-    if (mode==="top") p.camera.setCamera("minecraft:free",berthView(e));
-    if (k==="kuroshio" && dives && (s.age%10===4 || mode==="scope" && t%2===0)) depth(p,e,s.age,mode==="scope");
+    const view=views.get(p.id);
+    if (view?.mode==="top") p.camera.setCamera("minecraft:free",berthView(e));
+    if (k==="kuroshio" && dives && (s.age%10===4 || view?.mode==="scope" && t%2===0)) depth(p,e,s.age,view);
     // Ease onto the top of a low ice sheet or beach without breaking terrain.
     if (["shirase","lcac","amphib"].includes(k) && e.isInWater && t%5===0 && p.inputInfo.getMovementVector().y>.25) {
         const pos=f.world(0,.12,-({shirase:2.91,lcac:1.88,amphib:1.33}[k]));

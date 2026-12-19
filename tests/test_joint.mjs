@@ -349,7 +349,7 @@ for (const h of [atago,ship]) {
     sub.getComponent=()=>({controllingSeat:0,getRiders:()=>[rider]});
     runInNewContext(files["sailing.js"].replace(/^import .*$/gm,""),{
         system:{runInterval:fn=>tick=fn,currentTick:0},world:{getAllPlayers:()=>[rider]},
-        issueLights:()=>"",issueHorn:()=>"",console:{warn:t=>assert.fail(t)}
+        issueLights:()=>"",issueHorn:()=>"",berthGuide:modules.berthGuide,console:{warn:t=>assert.fail(t)}
     });
     const speeds=[];
     function run(n) {
@@ -403,7 +403,7 @@ for (const h of [atago,ship]) {
     console.log("Vehicle switch, mute, resume and dismount retire only the rider's motor sounds OK");
 }
 
-// Exercise the actual touch menu, ship-relative overhead camera and return
+// Exercise the actual touch menu, north-up overhead camera and return
 // from interiors. A cancelled or stale form must never take over another ship.
 {
     const up="視点切替  /  上から見る",back="視点切替  /  通常視点に戻す",bridge="艦橋に戻る";
@@ -426,6 +426,13 @@ for (const h of [atago,ship]) {
         ["tender",-2.1,2.2]
     ];
     const hulls=[];
+    const headings=[
+        [-180,"北向き  0.0°"],[-178,"北まで左 2.0°"],[-135.1,"北まで左 44.9°"],
+        [-134.9,"東まで右 44.9°"],[-91.2,"東まで右 1.2°"],[-90,"東向き  0.0°"],
+        [-89.8,"東まで左 0.2°"],[-.1,"南まで右 0.1°"],[0,"南向き  0.0°"],
+        [44.9,"南まで左 44.9°"],[45.1,"西まで右 44.9°"],[90,"西向き  0.0°"],
+        [179.9,"北まで右 0.1°"],[180,"北向き  0.0°"]
+    ];
     for(const [i,[k,bow,stern]] of cases.entries()) {
         const h=make(k,{x:3000+200*i,y:63,z:-510});
         hulls.push(h);
@@ -448,14 +455,19 @@ for (const h of [atago,ship]) {
         step();
         await choose(up);
         h.v.x=.22;
-        for(const yaw of [-178,-90,-45,0,45,90,179]) {
+        for(const [yaw,label] of headings) {
             h.setRotation({x:0,y:yaw});
             h.location={...h.location,z:h.location.z+.91};
             h.v.x=.22;
             const f=frame(h);
             step();
-            assert.equal(camera.rotation.y,yaw);
-            assert.equal(camera.rotation.x,89.9);
+            assert.equal(camera.rotation.y,180);
+            assert.equal(camera.rotation.x,90);
+            assert.equal(h.getRotation().y,yaw);
+            const guide=modules.berthGuide(p,h);
+            assert.ok(guide.includes("北↑") && guide.includes(label),guide);
+            assert.equal(guide.includes("§a"),yaw%90===0);
+            assert.equal(modules.berthGuide(p,{id:"other"}),"");
             const center=f.local(camera.location);
             assert.ok(Math.abs(center.x-(k==="asahi"?3.45:0))<.001,k);
             const range=(camera.location.y-63-5)*Math.tan(27.5*Math.PI/180);
@@ -464,14 +476,18 @@ for (const h of [atago,ship]) {
             assert.equal(h.v.x,.22*.91);
         }
         h.v.x=0;
+        if (k==="kuroshio") assert.equal(modules.berthGuide(p,h).includes("深度"),!process.argv.includes("--surface"));
         await choose(back);assert.equal(camera,undefined);
+        assert.equal(modules.berthGuide(p,h),"");
         await choose(up);step();
         if (k==="kuroshio") {
             if (process.argv.includes("--surface")) assert.ok(!buttons.some(b=>b.includes("潜望鏡")));
             else {
                 await choose("潜望鏡  /  海面を見る");step(2);
                 assert.equal(camera.rotation.x,0);
-                await choose(up);step();assert.equal(camera.rotation.x,89.9);
+                assert.equal(modules.berthGuide(p,h),"");
+                await choose(up);step();assert.equal(camera.rotation.x,90);
+                assert.equal(camera.rotation.y,180);
             }
         }
         if (k!=="tender") {
@@ -510,5 +526,5 @@ for (const h of [atago,ship]) {
     paused();await new Promise(resolve=>setImmediate(resolve));
     step();assert.equal(camera,undefined);
     ActionFormData.prototype.show=originalShow;
-    console.log("Bridge, CIC/office/hangar, 10 overhead views x 7 headings, scope, refused seat, stale form and dismount OK");
+    console.log("Bridge, interiors, 10 north-up views x "+headings.length+" headings, alignment, scope, stale form and dismount OK");
 }

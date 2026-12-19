@@ -76,7 +76,7 @@ if __name__=='__main__':
     height=6.36+(27.11+13.38)*1.3*1.04
     for left,w,eye,pitch,caption in [
         (38,1116,np.array(seat)+[0,1.19,0],12,'01    艦橋から前方を見る'),
-        (1174,528,np.array([0,height,center]),89.9,'02    真上から岸壁との間隔を見る')]:
+        (1174,528,np.array([0,height,center]),90,'02    北を上に固定して着岸する')]:
         shot=perspective(g,tex,eye,pitch,w*2,1440)
         canvas.paste(shot.resize((w,720),Image.Resampling.LANCZOS),(left,110))
         d.text((left,851),caption,font=font(26),fill='#f2fcff')

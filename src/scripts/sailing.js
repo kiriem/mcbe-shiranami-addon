@@ -1,5 +1,5 @@
 import "./horizon.js";
-import "./joint.js";
+import { berthGuide } from "./joint.js";
 import "./raptor.js";
 import "./deck.js";
 import { issueLights } from "./lights.js";
@@ -101,15 +101,22 @@ function showSpeed(player, ship, limit) {
     const dy = dive && ship.typeId === "realship:kuroshio" ? pos.y - last.y : 0;
     session.distance += Math.hypot(pos.x - last.x, dy, pos.z - last.z);
     session.last = pos;
-    if (++session.ticks % 10 === 0) {
+    session.ticks++;
+    if (session.ticks%2) return;
+    const guide=berthGuide(player,ship);
+    const elapsed=session.ticks%10 || 10;
+    if (guide) {
+        const speed=(session.distance*20/elapsed).toFixed(1);
+        player.onScreenDisplay.setActionBar(guide+"  §f"+speed+" b/s");
+    } else if (elapsed===10) {
         const speed = (session.distance * 2).toFixed(1);
         if (session.ticks <= 160 || session.distance > .05) {
             const hint = session.ticks <= 80 && session.hint ? session.hint : session.lights;
             const label = session.ticks <= 160 && hint ? hint : "Realship " + version;
             player.onScreenDisplay.setActionBar(`§b${label}  §f${speed} ブロック/秒`);
         }
-        session.distance = 0;
     }
+    if (elapsed===10) session.distance=0;
 }
 
 system.runInterval(() => {

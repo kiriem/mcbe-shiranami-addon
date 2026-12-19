@@ -238,12 +238,12 @@ def verify(name):
                     for key2 in event.get(key,{}).get('component_groups',[]):assert key2 in e['component_groups']
     assert kits==25
     assert bp['manifest.json']['dependencies'][0]['uuid']==rp['manifest.json']['header']['uuid']
-    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,9,int('Surface' not in name)]
+    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,9,2+int('Surface' not in name)]
     print(name,'25 kits, 29 entities including helpers, 9 distant hulls, vertical lights, UVs and localization OK',flush=True)
 
 
 if __name__ == '__main__':
-    for name in ('Joint-v2.9.1', 'Joint-Surface-v2.9.0'):
+    for name in ('Joint-v2.9.3', 'Joint-Surface-v2.9.2'):
         verify(name)
     for name in ('deck','raptor','sailing','joint','engine','harbor'):
         subprocess.run(['node', HERE / f'test_{name}.mjs'],check=True)
