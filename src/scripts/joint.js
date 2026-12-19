@@ -27,15 +27,40 @@ function setView(p,e,mode) {
     clearView(p);
     if (mode) views.set(p.id,{id:e.id,mode});
 }
-// The helm remains manual. Use the hull's actual yaw, even while the player
-// looks elsewhere, and show the shortest correction to a cardinal heading.
+// Share the rounding rule between the guide and the one-touch correction,
+// including exactly diagonal approaches and the wrap at north.
+const axes=[
+    {direction:"北",yaw:-180,x:0,z:-1}, {direction:"東",yaw:-90,x:1,z:0},
+    {direction:"南",yaw:0,x:0,z:1}, {direction:"西",yaw:90,x:-1,z:0}
+];
+function nearestAxis(ship) {
+    const heading=(ship.getRotation().y+540)%360;
+    const quarter=Math.round(heading/90);
+    return {axis:axes[quarter%4],delta:quarter*90-heading};
+}
+function atHelm(p,ship) {
+    const ride=ship.getComponent("minecraft:rideable");
+    return ride.getRiders()[ride.controllingSeat]?.id===p.id;
+}
+function alignBow(p,ship,view) {
+    if (views.get(p.id)!==view || view.mode!=="top" || riding(p)?.id!==ship.id ||
+        playerUnsafe(p) || !atHelm(p,ship)) return;
+    const {axis}=nearestAxis(ship);
+    const v=ship.getVelocity();
+    // Native steering follows the rider. Turn both once without teleporting,
+    // locking controls or changing the submarine's pitch and vertical motion.
+    p.setRotation({x:p.getRotation().x,y:axis.yaw});
+    ship.setRotation({x:ship.getRotation().x,y:axis.yaw});
+    // Coasting normally retains the old travel direction. Line it up as well
+    // so the hull does not keep drifting diagonally towards the pier.
+    const along=Math.sign(v.x*axis.x+v.z*axis.z)*Math.hypot(v.x,v.z);
+    if (v.x || v.z) ship.applyImpulse({x:axis.x*along-v.x,y:0,z:axis.z*along-v.z});
+    tell(p,"船首を"+axis.direction+"に揃えました");
+}
 export function berthGuide(p,ship) {
     const view=views.get(p.id);
     if (view?.mode!=="top" || view.id!==ship.id) return "";
-    const heading=(ship.getRotation().y+540)%360;
-    const quarter=Math.round(heading/90);
-    const direction=["北","東","南","西"][quarter%4];
-    const delta=quarter*90-heading;
+    const {axis:{direction},delta}=nearestAxis(ship);
     const angle=Math.abs(delta).toFixed(1);
     const alignment=angle==="0.0" ? "§a"+direction+"向き  0.0°" :
         "§f"+direction+"まで"+(delta>0?"右":"左")+" "+angle+"°";
@@ -76,6 +101,8 @@ async function panel(p) {
         const here=riding(p),pilot=here?.id===e.id;
         const view=views.get(p.id),mode=view?.id===e.id?view.mode:undefined;
         if (boats[k] && pilot) {
+            if (mode==="top" && atHelm(p,e))
+                button("船首のずれを0°にする",()=>alignBow(p,e,view));
             button(mode==="top"?"視点切替  /  通常視点に戻す":"視点切替  /  上から見る",()=>
                 setView(p,e,mode==="top"?undefined:"top"));
             if (k!=="tender") button("艦橋に戻る",()=>bridge(p,e));

@@ -29,7 +29,9 @@
 
 汽笛を鳴らして、巡視船 **「あさづき」** で出港。沖で船を止めたら、操舵席を降りて後部甲板を歩いてみてください。運用端末でヘリ **MH225** を呼び出すと、搭乗する前からローターが回っています。
 
-上空から見ると、白い船体は海に浮かぶ小さな目印。緑の甲板に描かれた **H** を探しましょう。ゆっくり降りてヘリを固定したら、端末で **「艦橋に戻る」** を選んで帰港します。桟橋が近づいたら **「上から見る」** に切り替えましょう。画面の上はいつも北。船首を少しずつ回して、船尾まで岸壁と平行に寄せてみてください。
+上空から見ると、白い船体は海に浮かぶ小さな目印。緑の甲板に描かれた **H** を探しましょう。ゆっくり降りてヘリを固定したら、端末で **「艦橋に戻る」** を選んで帰港します。
+
+桟橋が近づいたら **「上から見る」** に切り替えましょう。画面の上はいつも北。桟橋に沿って船首を向けたら、端末の **「船首のずれを0°にする」** で最後の数度をぴたりと揃えられます。
 
 [ヘリの離着艦](docs/guide.md#helicopter) · [甲板を歩く](docs/guide.md#deck) · [搭載艇に乗る](docs/guide.md#tender)
 
@@ -63,8 +65,8 @@
 
 | ダウンロード | 統合版のバージョン |
 | --- | --- |
-| **[潜航版 v2.9.3](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.9.3.mcaddon)** | 1.21.130 以上 |
-| **[水上版 v2.9.2](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.9.2.mcaddon)** | 1.21.110 以上 |
+| **[潜航版 v2.9.5](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.9.5.mcaddon)** | 1.21.130 以上 |
+| **[水上版 v2.9.4](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.9.4.mcaddon)** | 1.21.110 以上 |
 
 ### 最初の一隻を出す
 

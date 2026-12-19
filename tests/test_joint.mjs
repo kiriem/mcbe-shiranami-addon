@@ -60,7 +60,7 @@ const dim={id:"overworld",heightRange:{min:-64,max:320},spawnParticle(){},
         return make(type.slice(9),pos);
     }};
 function make(k,location) {
-    const stored=new Map(),ride={getRiders:()=>p.mount===obj?[p]:[],addRider(pl){pl.mount=obj;return true;},ejectRiders(){if(p.mount===obj)p.mount=undefined;}};
+    const stored=new Map(),ride={controllingSeat:0,getRiders:()=>p.mount===obj?[p]:[],addRider(pl){pl.mount=obj;return true;},ejectRiders(){if(p.mount===obj)p.mount=undefined;}};
     const obj={typeId:"realship:"+k,id:"id"+all.length,dimension:dim,location,
         family:["tender","shiranami","asazuki","asahi","osumi","lcac"].includes(k)?"realship":["hmv","tug","amphib"].includes(k)?"realship_ground":"realship_aircraft",
         v:{x:0,y:0,z:0},getVelocity(){return {...this.v};},isValid:()=>!obj.removed,remove(){this.removed=true;},setRotation(r){this.getRotation=()=>r;},
@@ -407,6 +407,7 @@ for (const h of [atago,ship]) {
 // from interiors. A cancelled or stale form must never take over another ship.
 {
     const up="視点切替  /  上から見る",back="視点切替  /  通常視点に戻す",bridge="艦橋に戻る";
+    const align="船首のずれを0°にする";
     let camera,clears=0,paused;
     p.camera={
         clear(){camera=undefined;clears++;},
@@ -431,7 +432,8 @@ for (const h of [atago,ship]) {
         [-134.9,"東まで右 44.9°"],[-91.2,"東まで右 1.2°"],[-90,"東向き  0.0°"],
         [-89.8,"東まで左 0.2°"],[-.1,"南まで右 0.1°"],[0,"南向き  0.0°"],
         [44.9,"南まで左 44.9°"],[45.1,"西まで右 44.9°"],[90,"西向き  0.0°"],
-        [179.9,"北まで右 0.1°"],[180,"北向き  0.0°"]
+        [179.9,"北まで右 0.1°"],[180,"北向き  0.0°"],
+        [-135,"東まで右 45.0°"],[-45,"南まで右 45.0°"],[45,"西まで右 45.0°"],[135,"北まで右 45.0°"]
     ];
     for(const [i,[k,bow,stern]] of cases.entries()) {
         const h=make(k,{x:3000+200*i,y:63,z:-510});
@@ -454,6 +456,7 @@ for (const h of [atago,ship]) {
         } else p.mount=h;
         step();
         await choose(up);
+        assert.ok(!buttons.includes(align));
         h.v.x=.22;
         for(const [yaw,label] of headings) {
             h.setRotation({x:0,y:yaw});
@@ -474,6 +477,24 @@ for (const h of [atago,ship]) {
             for(const end of [bow,stern]) assert.ok(Math.abs(end-center.z*f.sz)<range,k);
             assert.equal(p.mount,h);
             assert.equal(h.v.x,.22*.91);
+            const target={"北":-180,"東":-90,"南":0,"西":90}[label[0]];
+            const before={...h.location};
+            const angle=yaw*Math.PI/180;
+            const motion=yaw===0?0:yaw<0?-.12:.12;
+            h.v={x:-Math.sin(angle)*motion,y:.015,z:Math.cos(angle)*motion};
+            await choose(align);
+            assert.equal(h.getRotation().y,target);
+            assert.equal(p.facing.y,target);
+            assert.equal(p.mount,h);
+            assert.deepEqual(h.location,before);
+            assert.ok(Math.abs(h.v.x+Math.sin(target*Math.PI/180)*motion)<1e-9);
+            assert.ok(Math.abs(h.v.z-Math.cos(target*Math.PI/180)*motion)<1e-9);
+            assert.equal(h.v.y,.015);
+            assert.ok(modules.berthGuide(p,h).includes("§a"+label[0]+"向き  0.0°"));
+            h.clearVelocity();
+            step();
+            assert.equal(camera.rotation.y,180);
+            assert.equal(h.getRotation().y,target);
         }
         h.v.x=0;
         if (k==="kuroshio") assert.equal(modules.berthGuide(p,h).includes("深度"),!process.argv.includes("--surface"));
@@ -516,6 +537,28 @@ for (const h of [atago,ship]) {
     await choose(bridge);assert.ok(!p.mount);h.v.z=0;
     await choose(bridge);step();assert.equal(p.mount,h);
     await choose(up);step();
+    // An open form is not permission to steer from another seat or after
+    // dismount. A fresh press should only affect the current heading once.
+    h.setRotation({x:0,y:16});
+    ActionFormData.prototype.show=function(){
+        const selection=buttons.indexOf(align);
+        return new Promise(resolve=>{paused=()=>resolve({selection});});
+    };
+    menu["realship:terminal"].onUse({source:p});
+    assert.ok(buttons.includes(align));
+    ride.controllingSeat=1;
+    paused();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(h.getRotation().y,16);
+    ActionFormData.prototype.show=originalShow;
+    choice=align;
+    menu["realship:terminal"].onUse({source:p});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.ok(!buttons.includes(align));
+    ride.controllingSeat=0;
+    await choose(align);step();
+    assert.equal(h.getRotation().y,0);
+    h.setRotation({x:0,y:12});step(3);
+    assert.equal(h.getRotation().y,12);
     p.mount=hulls[1];step();assert.equal(camera,undefined);
     ActionFormData.prototype.show=function(){
         const selection=buttons.indexOf(up);

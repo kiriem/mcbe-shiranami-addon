@@ -10,7 +10,7 @@ SCRIPTS = ROOT / 'src' / 'scripts'
 DIST = ROOT / 'dist'
 IMAGES = ROOT / 'docs' / 'images'
 CACHE = ROOT / 'build' / 'icons'
-VERSIONS = {True: (2, 9, 3), False: (2, 9, 2)}
+VERSIONS = {True: (2, 9, 5), False: (2, 9, 4)}
 
 
 def release_path(dive):
