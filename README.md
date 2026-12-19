@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <strong>v2.8 航空アップデート</strong><br>
-  <a href="docs/images/aviation-comparison.jpg">C-2・P-1 の新旧比較</a> · <a href="docs/images/rotor-comparison.jpg">ヘリと V-22</a> · <a href="docs/guide.md#flight">離着陸のコツ</a>
+  <strong>v2.9　着岸を、船の真上から。</strong><br>
+  <a href="docs/images/berthing.jpg">あさづきの操舵席と上空視点</a> · <a href="docs/guide.md#berthing">着岸と艦橋への戻り方</a> · <a href="docs/guide.md#horizon">遠くの艦を見渡す</a>
 </p>
 
 ## あの島まで、どう行こう？
@@ -29,7 +29,7 @@
 
 汽笛を鳴らして、巡視船 **「あさづき」** で出港。沖で船を止めたら、操舵席を降りて後部甲板を歩いてみてください。運用端末でヘリ **MH225** を呼び出すと、搭乗する前からローターが回っています。
 
-上空から見ると、白い船体は海に浮かぶ小さな目印。緑の甲板に描かれた **H** を探しましょう。ゆっくり降りてヘリを固定したら、今度は船で帰港できます。
+上空から見ると、白い船体は海に浮かぶ小さな目印。緑の甲板に描かれた **H** を探しましょう。ゆっくり降りてヘリを固定したら、端末で **「艦橋に戻る」** を選んで帰港します。桟橋が近づいたら **「上から見る」** に切り替えて、船尾まで岸壁と平行に寄せてみてください。
 
 [ヘリの離着艦](docs/guide.md#helicopter) · [甲板を歩く](docs/guide.md#deck) · [搭載艇に乗る](docs/guide.md#tender)
 
@@ -63,8 +63,8 @@
 
 | ダウンロード | 統合版のバージョン |
 | --- | --- |
-| **[潜航版 v2.8.1](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.8.1.mcaddon)** | 1.21.130 以上 |
-| **[水上版 v2.8.0](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.8.0.mcaddon)** | 1.21.110 以上 |
+| **[潜航版 v2.9.1](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.9.1.mcaddon)** | 1.21.130 以上 |
+| **[水上版 v2.9.0](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.9.0.mcaddon)** | 1.21.110 以上 |
 
 ### 最初の一隻を出す
 
@@ -88,6 +88,8 @@
 
 **[航空機 10 機を見る →](docs/images/aircraft.jpg)**<br>
 SH-60K ／ MH225 ／ CH-47 ／ V-22 ／ P-1 ／ C-2 ／ F-22 ／ F-15J ／ F-35B ／ ブルーインパルス T-4
+
+[C-2・P-1 の新旧比較](docs/images/aviation-comparison.jpg) · [ヘリと V-22](docs/images/rotor-comparison.jpg) · [離着陸のコツ](docs/guide.md#flight)
 
 **[車両 6 台を見る →](docs/images/vehicles.jpg)**<br>
 高機動車 ／ 大型輸送トラック ／ 航空機牽引車 ／ 航空燃料給油車 ／ 野外救急車 ／ 水陸両用車

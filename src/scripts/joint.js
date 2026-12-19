@@ -1,7 +1,7 @@
 import { engine, silence } from "./engine.js";
 import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { frame, visit, currentDeck } from "./deck.js";
+import { frame, visit, currentDeck, berthView, returnToBridge } from "./deck.js";
 import { board, deploy, elevator, yard, nearby, speed, tell, dist, kind, riding, riders, isBay, hasCargo, busy, deckUnder, rotors, attach, launch, helipad } from "./dock.js";
 import { tenderMenu } from "./tender.js";
 import { base } from "./base.js";
@@ -14,14 +14,27 @@ const air={mh225:[1.02,6.14],f35b:[3,6.8],f15j:[3.91,8.5],f22:[3.53,7.95],blue:[
 const ground=new Set(["hmv","tanker","tug","amphib","medic","truck"]);
 const jets=["f22","f35b","f15j","blue"];
 const playerUnsafe=p=>p.getComponent("minecraft:health")?.currentValue<=0 || p.isFlying || p.isGliding;
-const sessions=new Map(),open=new Set(),scope=new Set();
+const sessions=new Map(),open=new Set(),views=new Map();
 function recognized(e) {
     const k=kind(e);
     return e?.typeId.startsWith("realship:") && (boats[k]||air[k]||ground.has(k));
 }
-function switchScope(p,on) {
-    if(on) scope.add(p.id);
-    else {scope.delete(p.id);p.camera.clear();}
+function clearView(p) {
+    if (views.delete(p.id)) p.camera.clear();
+}
+function setView(p,e,mode) {
+    if (riding(p)?.id!==e.id || playerUnsafe(p)) return;
+    clearView(p);
+    if (mode) views.set(p.id,{id:e.id,mode});
+}
+function bridge(p,e) {
+    const here=riding(p);
+    if (here?.id===e.id) {
+        clearView(p);
+        p.setRotation({x:0,y:e.getRotation().y});
+    } else if (here || (!currentDeck(p) && !closeToHull(p,e)) || !returnToBridge(p,e)) {
+        tell(p,"停船中の甲板で、操舵席が空いているときに使えます");
+    }
 }
 function closeToHull(p,e) {
     const f=frame(e),{x,z}=f.local(p.location),[cx,w,front,back]=boats[kind(e)];
@@ -47,8 +60,15 @@ async function panel(p) {
     function button(label,fn) {form.button(label);actions.push(fn);}
     if (recognized(e)) {
         const here=riding(p),pilot=here?.id===e.id;
+        const view=views.get(p.id),mode=view?.id===e.id?view.mode:undefined;
+        if (boats[k] && pilot) {
+            button(mode==="top"?"視点切替  /  通常視点に戻す":"視点切替  /  上から見る",()=>
+                setView(p,e,mode==="top"?undefined:"top"));
+            if (k!=="tender") button("艦橋に戻る",()=>bridge(p,e));
+        }
         tenderMenu(p,e,button);
         if (boats[k]&&k!=="tender"&&!here&&!p.isFlying) {
+            button("艦橋に戻る",()=>bridge(p,e));
             button("甲板へ",()=>visit(p,e)||tell(p,"停船中のみ利用できます"));
             if (k==="asazuki" && !hasCargo(e)) button("後部甲板に MH225 を配置",()=>deploy(p,e));
             if (helipad(e) && hasCargo(e)) button("後部甲板のヘリに搭乗",()=>board(p,e));
@@ -69,7 +89,7 @@ async function panel(p) {
             });
         }
         if(k==="kuroshio" && pilot && dives)
-            button(scope.has(p.id)?"潜望鏡を収納":"潜望鏡  /  海面を見る",()=>switchScope(p,!scope.has(p.id)));
+            button(mode==="scope"?"潜望鏡を収納":"潜望鏡  /  海面を見る",()=>setView(p,e,mode==="scope"?undefined:"scope"));
         if(["c2","v22","ch47","lcac","osumi"].includes(k))
             button(e.getProperty("realship:open")?"後部ドアを閉じる":"後部ドアを開く",()=>{
                 if (speed(e)>.95 || Math.abs(e.getVelocity().y)>.14) return tell(p,"停止時に操作してください");
@@ -95,7 +115,7 @@ async function panel(p) {
     }
     button(p.getDynamicProperty("realship:quiet")?"エンジン音をオン":"エンジン音をオフ",()=>p.setDynamicProperty("realship:quiet",!p.getDynamicProperty("realship:quiet")));
     button(p.getDynamicProperty("realship:low")?"通常エフェクトに戻す":"軽量表示に切替",()=>p.setDynamicProperty("realship:low",!p.getDynamicProperty("realship:low")));
-    form.body((e?e.typeId+"   /   "+Math.round(speed(e))+" b/s":"乗り物に近づくか搭乗してください")+"\n"+(k==="tender"?"母艦中央の舷側で停止すると回収できます。":boats[k]&&p.isFlying?"飛行を解除してから甲板メニューを開いてください。":boats[k]&&riding(p)?"停船して降りると甲板メニューが開けます。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。"));
+    form.body((e?e.typeId+"   /   "+Math.round(speed(e))+" b/s":"乗り物に近づくか搭乗してください")+"\n"+(k==="tender"?"母艦中央の舷側で停止すると回収できます。":boats[k]&&p.isFlying?"飛行を解除してから甲板メニューを開いてください。":boats[k]&&riding(p)?"上から見ると艦首が画面の上を向きます。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。"));
     const result=await form.show(p);
     if (result.canceled) return;
     if (e && (!e.isValid() || p.dimension.id!==e.dimension.id || dist(p.location,e.location)>(boats[k]?69:46) || (riding(p)&&riding(p).id!==e.id))) return;
@@ -123,11 +143,11 @@ function issue(p) {
         tell(p,"持ち物に運用端末を追加しました");
     }
 }
-function depth(p,e,t,age) {
+function depth(p,e,age,scope) {
     const a=e.location;let y=Math.floor(a.y);
     for (;y<Math.min(e.dimension.heightRange.max-1,a.y+96);y++) if (!e.dimension.getBlock({x:a.x,y,z:a.z})?.isLiquid) break;
-    if (scope.has(p.id)) p.camera.setCamera("minecraft:free",{location:{x:a.x,y:y+1.39,z:a.z},rotation:{x:0,y:p.getRotation().y}});
-    if (age%10===4) tell(p,"深度 "+Math.max(0,y-a.y).toFixed(1)+" b   "+Math.round(speed(e))+" b/s"+(scope.has(p.id)?"   潜望鏡":""));
+    if (scope) p.camera.setCamera("minecraft:free",{location:{x:a.x,y:y+1.39,z:a.z},rotation:{x:0,y:p.getRotation().y}});
+    if (age%10===4) tell(p,"深度 "+Math.max(0,y-a.y).toFixed(1)+" b   "+Math.round(speed(e))+" b/s"+(scope?"   潜望鏡":""));
 }
 function runway(e) {
     const f=frame(e);
@@ -157,7 +177,9 @@ function effects(p,e,s,t) {
     };
     const family=b?"marine":a?rotors.includes(k)?"rotor":"air":"road";
     engine(p,s,family,v);
-    if (k==="kuroshio" && dives && (s.age%10===4 || scope.has(p.id) && t%2===0)) depth(p,e,t,s.age);
+    const mode=views.get(p.id)?.mode;
+    if (mode==="top") p.camera.setCamera("minecraft:free",berthView(e));
+    if (k==="kuroshio" && dives && (s.age%10===4 || mode==="scope" && t%2===0)) depth(p,e,s.age,mode==="scope");
     // Ease onto the top of a low ice sheet or beach without breaking terrain.
     if (["shirase","lcac","amphib"].includes(k) && e.isInWater && t%5===0 && p.inputInfo.getMovementVector().y>.25) {
         const pos=f.world(0,.12,-({shirase:2.91,lcac:1.88,amphib:1.33}[k]));
@@ -207,7 +229,8 @@ system.runInterval(()=>{
         here.add(p.id);
         const e=riding(p),t=system.currentTick;
         let s=sessions.get(p.id);
-        if (scope.has(p.id)&&kind(e)!=="kuroshio") switchScope(p,false);
+        const view=views.get(p.id);
+        if (view && (view.id!==e?.id || !e?.isValid() || e.dimension.id!==p.dimension.id || playerUnsafe(p))) clearView(p);
         if (s && s.id!==e?.id) silence(p,s);
         if (!recognized(e)) {
             if (t%6===0 && !p.getDynamicProperty("realship:low")) {
@@ -245,8 +268,9 @@ system.runInterval(()=>{
         }
         s.age++;
     } catch (e) {
-        if(scope.has(p.id)) switchScope(p,false);
+        clearView(p);
         if(system.currentTick%100===0) console.warn("Joint "+e);
     }
-    for(const id of sessions.keys()) if(!here.has(id)){sessions.delete(id);scope.delete(id);}
+    for(const id of sessions.keys()) if(!here.has(id)) sessions.delete(id);
+    for(const id of views.keys()) if(!here.has(id)) views.delete(id);
 },1);

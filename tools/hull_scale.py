@@ -60,10 +60,4 @@ def enlarge(bp,rp):
     src=bp[name].decode()
     assert 'const hullScale = {};' in src
     bp[name]=src.replace('const hullScale = {};','const hullScale = '+json.dumps(ratios)+';').encode()
-    # Keep legacy decorative light effects in the same ship-local positions.
-    path='scripts/lights.js'
-    src=bp[path].decode()
-    src=src.replace('const [ahead,above,side]=decks.get(ship.typeId);',
-        f'const [ahead,above,side]=decks.get(ship.typeId).map((v,i)=>i===1 ? .36+(v-.36)*{RATIO} : v*{RATIO});')
-    bp[path]=src.encode()
     return ratios

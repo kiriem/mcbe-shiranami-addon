@@ -1,10 +1,11 @@
-"""Joint 2.8. Orthographic previews of the actual packaged aircraft and flight decks."""
+"""Joint 2.9. Orthographic previews of the actual packaged aircraft and flight decks."""
+from project import read_addon, release_path
 from copy import deepcopy
 from PIL import Image, ImageDraw
-from inspection import load, extract
+from inspection import load
 from joint_gallery import render, font, out
 
-rp=extract('Joint-v2.8.1')['RP']
+rp=read_addon(release_path(True))['RP']
 def parked(h,k,y,z):
     ship,t=load(rp,h)
     heli,u=load(rp,k)
@@ -26,7 +27,7 @@ dr=ImageDraw.Draw(canvas)
 def label(x,y,s,n=29,ink='#f4f8fb',anchor='lt'):
     dr.text((x,y),s,font=font(n),fill=ink,anchor=anchor)
 label(47,36,'PLH 35    あさづき   ×   MH225   スーパーピューマ',41)
-label(1754,47,'SHIRANAMI    /    JOINT    2.8',27,'#88e3e2','rt')
+label(1754,47,'SHIRANAMI    /    JOINT    2.9',27,'#88e3e2','rt')
 g,t=parked('asazuki','mh225',2.38,21.45)
 canvas.paste(render(g,t,1720,682,(1,.44,-.59),.93),(40,115))
 canvas.paste(render(g,t,844,493,(-1,.68,.65),focus=(0,4.52,29.9,20.4)),(40,826))

@@ -48,6 +48,14 @@ python3 tests/test_joint.py
 
 [比較用データ](../tests/fixtures/v2.6.json) には v2.6.1 と v2.6.0 のエンティティ定義のハッシュ、モデル寸法、ボーンの回転中心と形状ハッシュを記録しています。ゲーム内の挙動を意図的に変える場合は、旧版との差分とテストの期待値を確認してください。
 
+### v2.9 の着岸と遠景
+
+[甲板の形状](../src/scripts/deck.js) から船体の中央とカメラの高さを求め、[運用端末](../src/scripts/joint.js) で上空視点と潜望鏡を切り替えます。[Camera の 1.x API](https://learn.microsoft.com/ja-jp/minecraft/creator/priorscriptapi/minecraft/server-1xx/camera?view=minecraft-bedrock-stable) を使い、下船・乗り換え時に解除します。[自由カメラでの入力](https://learn.microsoft.com/en-us/minecraft/creator/documents/cameracommandintroduction?view=minecraft-bedrock-stable) は操船に使います。
+
+[horizon.py](../tools/horizon.py) は完成した9隻の外板や艦橋を使って遠景用モデルを生成し、[描画コントローラー](https://learn.microsoft.com/en-us/minecraft/creator/documents/animations/animationrendercontroller?view=minecraft-bedrock-stable) で船ごとの形状とテクスチャを選びます。[horizon.js](../src/scripts/horizon.js) は船の位置と向きを記録し、プレイヤーの近くに置いた一時的なエンティティから [座標を変換](https://wiki.bedrock.dev/entities/coordinate-space-conversion) して元の位置に描画します。停船中の艦を記憶するのは範囲内にいる間だけです。ワールド内のブロックや [描画・シミュレーション距離](https://learn.microsoft.com/en-us/minecraft/creator/documents/simulationrenderdistanceguide?view=minecraft-bedrock-stable) の設定は変更しません。
+
+[模擬テスト](../tests/test_harbor.mjs) は配布ファイル内の座標式、方位、距離の切替、艦の消滅、表示の後始末、光の発生位置を検証します。Molang の座標式は JavaScript で評価しています。PE のレンダラーでの表示は実機で確認してください。
+
 ### v2.8 の航空機とエンジン音
 
 [aviation.py](../tools/aviation.py) は6機の胴体・翼・回転部と共有テクスチャを生成します。[raptor.js](../src/scripts/raptor.js) に固定翼6機の飛行設定があります。C-2 と P-1 は、旧版から意図的に変更した物理設定を [専用の滑走テスト](../tests/test_raptor.mjs) で検証します。
@@ -61,6 +69,7 @@ python3 tools/joint_gallery.py --all
 python3 tools/joint.py
 python3 tools/inspection.py
 python3 tools/preview_coast.py
+python3 tools/preview_harbor.py
 python3 tools/preview_tender.py
 python3 tools/preview_joint.py
 python3 tools/preview_cic.py
@@ -72,4 +81,6 @@ python3 tools/preview_cic.py
 
 - 旧版を使っているワールドはコピーして更新し、BP と RP の版、設置済みの乗り物の外観を確認します。
 - スマートフォンで操舵、下船、甲板歩行、ヘリの着艦と再搭乗を試します。
+- 「あさづき」の一人称で水平線を確認し、上空視点で桟橋へ寄せます。「いずも」では船尾の見切れと、下船後に通常視点へ戻ることを確認します。
+- 停船中の艦から約40、80、120、160ブロック離れてから戻り、表示の抜けや重複を確認します。
 - 両版で動作を比べ、複数の乗り物が近くにあるときの描画負荷やエンジン音を確認します。

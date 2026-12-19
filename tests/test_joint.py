@@ -1,5 +1,6 @@
 """Run the geometry, script and audio checks against both published archives."""
 import hashlib
+from copy import deepcopy
 import io
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'tools'))
 from joint_models import SEA, ROAD, AIR
+from horizon import SHIPS
 from project import extract
 from render import unpack
 
@@ -47,10 +49,21 @@ def exteriors(name,bp,rp):
                 assert not ent['component_groups']['realship:'+state]['minecraft:physics']['has_gravity']
             assert ent['component_groups']['realship:released']['minecraft:physics']['has_gravity']
         else:
-            assert digest(bp[path])==old[k][edition],k
+            original=deepcopy(bp[path])
+            if k in SHIPS:
+                ent=original['minecraft:entity']
+                desc=ent['description']
+                assert desc['properties'].pop('realship:distant')==dict(type='bool',default=False,client_sync=True)
+                if not desc['properties']:del desc['properties']
+                if k=='asazuki':
+                    seat=ent['components']['minecraft:rideable']['seats'][0]
+                    assert seat['position']==[0,8.1535,0]
+                    seat['position'][1]=6.5636
+            assert digest(original)==old[k][edition],k
         model=f'models/entity/{k}.geo.json'
         geo=rp[model]
-        assert geo['minecraft:geometry'][0]['description']['identifier'].endswith('.joint28' if k in aircraft else '.joint27'),k
+        generation='.joint29' if k in SHIPS else '.joint28' if k in aircraft else '.joint27'
+        assert geo['minecraft:geometry'][0]['description']['identifier'].endswith(generation),k
         bones=geo['minecraft:geometry'][0]['bones']
         before=old[k]['bones']
         reworked=k in ('sh60k','mh225','v22','ch47','p1','c2')
@@ -107,6 +120,20 @@ def exteriors(name,bp,rp):
             lo,hi=boxes.min(1),boxes.max(1)
             top=hi[(lo[:,0]<1.66*1.3)&(hi[:,0]>-1.66*1.3)&(lo[:,2]<24.8*1.3)&(hi[:,2]>18.5*1.3),1]
             assert abs(top.max()-y)<.0001
+            # Empty forward cone from the lookout, even with a low seated
+            # eye and the view tipped 18 degrees down towards the quay.
+            seat=c['minecraft:rideable']['seats'][0]['position']
+            for eyes in (.85,1.2,1.62):
+                eye=np.array(seat)+[0,eyes,0]
+                for yaw in np.radians(np.arange(-35,36,5)):
+                    for pitch in np.radians([-18,-10,0,12]):
+                        slope=np.array([np.sin(yaw),np.tan(pitch),-np.cos(yaw)])
+                        slope[np.abs(slope)<1e-9]=1e-9
+                        a,b=(lo-eye)/slope,(hi-eye)/slope
+                        enter=np.maximum(0,np.minimum(a,b).max(1))
+                        # The bow itself should remain visible below the horizon.
+                        reach=6 if pitch<-.25 else 24
+                        assert not np.any((np.maximum(a,b).min(1)>=enter)&(enter<reach)),(eyes,yaw,pitch)
     print(name,'26 models, fixed-wing physics, airframe ratios, rotors, gear and deck clearances OK',flush=True)
 
 def ship_boats_and_rotors(name,bp,rp):
@@ -143,7 +170,31 @@ def verify(name):
     ship_boats_and_rotors(name,bp,rp)
     defs={d['minecraft:entity']['description']['identifier'] for path,d in bp.items() if path.startswith('entities/')}
     geo={g['description']['identifier']:g for path,d in rp.items() if path.startswith('models/') for g in d['minecraft:geometry']}
-    assert len(defs)==len(geo)==28
+    assert len(defs)==29 and len(geo)==28+len(SHIPS)
+    helper=bp['entities/horizon.json']['minecraft:entity']
+    assert 'minecraft:transient' in helper['components']
+    assert not helper['components']['minecraft:physics']['has_collision']
+    assert not any(k in helper['components'] for k in ['minecraft:rideable','minecraft:loot','minecraft:is_collidable'])
+    client=rp['entity/horizon.entity.json']['minecraft:client_entity']['description']
+    arrays=rp['render_controllers/horizon.render_controllers.json']['render_controllers']['controller.render.realship.horizon']['arrays']
+    assert arrays['geometries']['Array.hulls']==['Geometry.'+k for k in SHIPS]
+    assert arrays['textures']['Array.skins']==['Texture.'+k for k in SHIPS]
+    assert b'__SHIP_IDS__' not in bp['scripts/horizon.js']
+    for k in SHIPS:
+        src=rp['entity/'+k+'.entity.json']['minecraft:client_entity']['description']
+        assert "realship:distant" in src['render_controllers'][0]['controller.render.default']
+        assert client['textures'][k]==src['textures']['default']
+        far=geo[client['geometry'][k]]
+        assert far['description']['visible_bounds_width']>=2*(160+26+54)
+        original=geo[src['geometry']['default']]
+        full={digest(c) for b in original['bones'] for c in b['cubes']}
+        visible={digest(c) for c in far['bones'][0]['cubes']}
+        assert visible < full and len(visible)<.85*len(full),k
+    star,trail=[rp[f'particles/comet_{key}.particle.json']['particle_effect']['components'] for key in ['star','trail']]
+    assert star['minecraft:particle_initial_speed']==[0,36,0]
+    assert star['minecraft:particle_motion_dynamic']['linear_acceleration']==[0,0,0]
+    assert trail['minecraft:emitter_shape_point']['offset']==[0,'36 * variable.emitter_age',0]
+    assert trail['minecraft:emitter_lifetime_once']['active_time']==star['minecraft:particle_lifetime_expression']['max_lifetime']
     tex=rp['textures/item_texture.json']['texture_data']
     for path,d in rp.items():
         if path.endswith('.png'):Image.open(io.BytesIO(d)).verify()
@@ -187,15 +238,15 @@ def verify(name):
                     for key2 in event.get(key,{}).get('component_groups',[]):assert key2 in e['component_groups']
     assert kits==25
     assert bp['manifest.json']['dependencies'][0]['uuid']==rp['manifest.json']['header']['uuid']
-    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,8,int('Surface' not in name)]
-    print(name,'25 kits, 28 entities including helpers, textures, UVs, sounds, modules and localization OK',flush=True)
+    for key in ['BP','RP']:assert data[key]['manifest.json']['header']['version']==[2,9,int('Surface' not in name)]
+    print(name,'25 kits, 29 entities including helpers, 9 distant hulls, vertical lights, UVs and localization OK',flush=True)
 
 
 if __name__ == '__main__':
-    for name in ('Joint-v2.8.1', 'Joint-Surface-v2.8.0'):
+    for name in ('Joint-v2.9.1', 'Joint-Surface-v2.9.0'):
         verify(name)
-    for name in ('deck','raptor','sailing','joint','engine'):
+    for name in ('deck','raptor','sailing','joint','engine','harbor'):
         subprocess.run(['node', HERE / f'test_{name}.mjs'],check=True)
-    for name in ('joint','raptor','engine'):
+    for name in ('joint','raptor','engine','harbor'):
         subprocess.run(['node', HERE / f'test_{name}.mjs', '--surface'],check=True)
     subprocess.run([sys.executable, HERE / 'test_engines.py'],check=True)

@@ -1,7 +1,8 @@
-from inspection import load,extract,Image,ImageDraw,render,font
+from project import read_addon, release_path
+from inspection import load,Image,ImageDraw,render,font
 from project import IMAGES
 from copy import deepcopy
-r=extract('Joint-v2.8.1')['RP']
+r=read_addon(release_path(True))['RP']
 g,tex=load(r,'shiranami')
 geom=g['minecraft:geometry'][0]
 geom['bones']=[p for p in geom['bones'] if p['name'] in ('cic','cic_light')]
@@ -49,7 +50,7 @@ def inside():
         bright=rgb[:,1]>160
         image[y0:y1,x0:x1][ok]=(rgb*np.where(bright,1.14,.84+.16*n[1]+.12*abs(n[2]))[:,None]).clip(0,255)
     return Image.fromarray(image)
-full,_=load(extract('Joint-v2.8.1')['RP'],'shiranami')
+full,_=load(read_addon(release_path(True))['RP'],'shiranami')
 full['minecraft:geometry'][0]['bones']=[u for u in full['minecraft:geometry'][0]['bones'] if u['name'].startswith('cic')]
 shot=inside()
 shot.save(IMAGES/'cic-view.jpg',quality=96)

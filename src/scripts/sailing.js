@@ -1,3 +1,4 @@
+import "./horizon.js";
 import "./joint.js";
 import "./raptor.js";
 import "./deck.js";

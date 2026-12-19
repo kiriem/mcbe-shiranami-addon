@@ -251,8 +251,10 @@ def wheelhouse():
         b(s*1.247,6.16,-1.067,.254,.227,.337,'white',north='fan')
         for j in range(3):b(s*(.42+j*.237),5.93,-.452,.027,.911+.248*j,.025,'iron')
     line((-1.632,-1.766),(1.632,-1.766),5.926,.467)
-    b(0,5.927,-.782,.603,.371,.594,'pearl')
-    dome(0,6.298,-.78,.527)
+    # Leave the lookout and its forward sightline clear, with the radar aft.
+    b(0,5.926,0,.736,.40,.625,'white',up='seafoam')
+    b(0,5.927,.743,.603,.371,.594,'pearl')
+    dome(0,6.298,.743,.527)
     mast()
 
 def davit(s,z,enclosed):

@@ -1,5 +1,6 @@
 // Purely visual deck displays. Each trail runs on the client and expires there.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
+import { frame } from "./deck.js";
 
 const displays = [
     {key:"flare", delay:22},
@@ -8,9 +9,10 @@ const displays = [
 ];
 // Decorative origins on the three game models, in blocks from their pivots.
 const decks = new Map([
-    ["realship:shiranami", [12, 4.2, 0]],
-    ["realship:asahi", [21, 5.34, 3.45]],
-    ["realship:hayate", [6, 3.0, 0]]
+    // X, Y, Z of the forward light and the vertical column on the deck.
+    ["realship:shiranami", [[0,4.2,-12], [0,2.68,-7.1]]],
+    ["realship:asahi", [[3.45,5.34,-21], [3.45,4.49,-21]]],
+    ["realship:hayate", [[0,3.0,-6], [0,1.74,-6]]]
 ]);
 const active = new Set();
 
@@ -44,14 +46,11 @@ export function issueLights(player,ship) {
 }
 
 function draw(ship,key,index) {
-    const origin=ship.location;
-    const [ahead,above,side]=decks.get(ship.typeId);
-    const yaw=ship.getRotation().y*Math.PI/180;
-    const x=-Math.sin(yaw), z=Math.cos(yaw);
-    const p={x:origin.x+x*ahead+z*side,y:origin.y+above,z:origin.z+z*ahead-x*side};
+    const f=frame(ship),vertical=key==="comet";
+    const p=f.world(...decks.get(ship.typeId)[vertical?1:0]);
     const vars=new MolangVariableMap();
-    vars.setFloat("variable.rs_x",x);
-    vars.setFloat("variable.rs_z",z);
+    vars.setFloat("variable.rs_x",vertical?0:-f.s);
+    vars.setFloat("variable.rs_z",vertical?0:f.c);
     vars.setFloat("variable.rs_step",index%3);
     try {
         ship.dimension.spawnParticle("realship:"+key+"_star",p,vars);

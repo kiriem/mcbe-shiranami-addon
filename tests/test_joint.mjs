@@ -402,3 +402,113 @@ for (const h of [atago,ship]) {
     assert.equal(live.size,0);
     console.log("Vehicle switch, mute, resume and dismount retire only the rider's motor sounds OK");
 }
+
+// Exercise the actual touch menu, ship-relative overhead camera and return
+// from interiors. A cancelled or stale form must never take over another ship.
+{
+    const up="視点切替  /  上から見る",back="視点切替  /  通常視点に戻す",bridge="艦橋に戻る";
+    let camera,clears=0,paused;
+    p.camera={
+        clear(){camera=undefined;clears++;},
+        setCamera(id,pose){assert.equal(id,"minecraft:free");camera=pose;}
+    };
+    const originalShow=ActionFormData.prototype.show;
+    async function choose(label) {
+        choice=label;
+        menu["realship:terminal"].onUse({source:p});
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.ok(buttons.includes(label),label+" missing in "+buttons.join(", "));
+    }
+    const cases=[
+        ["shiranami",-21.59,38.37],["asahi",-34.45,53.84],["hayate",-12.27,22.6],
+        ["kuroshio",-13.59,20.33],["asazuki",-17.5,35.93],["shirase",-15.68,32.2],
+        ["mogami",-16.97,28.3],["osumi",-23.47,42.6],["lcac",-7.07,7.89],
+        ["tender",-2.1,2.2]
+    ];
+    const hulls=[];
+    for(const [i,[k,bow,stern]] of cases.entries()) {
+        const h=make(k,{x:3000+200*i,y:63,z:-510});
+        hulls.push(h);
+        h.family="realship";
+        h.setRotation({x:0,y:37});
+        p.location={...h.location};
+        assert.ok(visit(p,h));
+        if (k!=="tender") {
+            if(k==="shiranami") await choose("艦内見学  /  CIC");
+            if(k==="asahi") await choose("格納庫へ");
+            if(k==="kuroshio") await choose("艦内見学  /  操縦室");
+            assert.equal(currentDeck(p),h);
+            await choose(bridge);
+            assert.equal(p.mount,h);
+            assert.equal(currentDeck(p),undefined);
+            assert.equal(support.size,0);
+            assert.equal(p.facing.y,37);
+            assert.equal(p.facing.x,0);
+        } else p.mount=h;
+        step();
+        await choose(up);
+        h.v.x=.22;
+        for(const yaw of [-178,-90,-45,0,45,90,179]) {
+            h.setRotation({x:0,y:yaw});
+            h.location={...h.location,z:h.location.z+.91};
+            h.v.x=.22;
+            const f=frame(h);
+            step();
+            assert.equal(camera.rotation.y,yaw);
+            assert.equal(camera.rotation.x,89.9);
+            const center=f.local(camera.location);
+            assert.ok(Math.abs(center.x-(k==="asahi"?3.45:0))<.001,k);
+            const range=(camera.location.y-63-5)*Math.tan(27.5*Math.PI/180);
+            for(const end of [bow,stern]) assert.ok(Math.abs(end-center.z*f.sz)<range,k);
+            assert.equal(p.mount,h);
+            assert.equal(h.v.x,.22*.91);
+        }
+        h.v.x=0;
+        await choose(back);assert.equal(camera,undefined);
+        await choose(up);step();
+        if (k==="kuroshio") {
+            if (process.argv.includes("--surface")) assert.ok(!buttons.some(b=>b.includes("潜望鏡")));
+            else {
+                await choose("潜望鏡  /  海面を見る");step(2);
+                assert.equal(camera.rotation.x,0);
+                await choose(up);step();assert.equal(camera.rotation.x,89.9);
+            }
+        }
+        if (k!=="tender") {
+            await choose(bridge);
+            assert.equal(camera,undefined);
+            assert.equal(p.mount,h);
+            await choose(up);step();
+        }
+        assert.ok(camera);
+        p.mount=undefined;step(4);
+        assert.equal(camera,undefined);
+        assert.equal(currentDeck(p),h);
+        p.location={x:0,y:75,z:1200};step();
+    }
+    assert.equal(clears,process.argv.includes("--surface")?29:31);
+    const h=hulls[0];
+    p.location={...h.location};
+    assert.ok(visit(p,h,"cic"));
+    const ride=h.getComponent("minecraft:rideable");
+    const add=ride.addRider;
+    ride.addRider=()=>false;
+    await choose(bridge);
+    assert.equal(currentDeck(p),h);assert.ok(support.size>0);
+    ride.addRider=add;
+    h.v.z=.5;
+    await choose(bridge);assert.ok(!p.mount);h.v.z=0;
+    await choose(bridge);step();assert.equal(p.mount,h);
+    await choose(up);step();
+    p.mount=hulls[1];step();assert.equal(camera,undefined);
+    ActionFormData.prototype.show=function(){
+        const selection=buttons.indexOf(up);
+        return new Promise(resolve=>{paused=()=>resolve({selection});});
+    };
+    menu["realship:terminal"].onUse({source:p});
+    p.mount=undefined;step();
+    paused();await new Promise(resolve=>setImmediate(resolve));
+    step();assert.equal(camera,undefined);
+    ActionFormData.prototype.show=originalShow;
+    console.log("Bridge, CIC/office/hangar, 10 overhead views x 7 headings, scope, refused seat, stale form and dismount OK");
+}

@@ -1,10 +1,10 @@
 """Static cutaways and an on-deck lineup rendered from the actual archived UVs."""
-from project import extract
+from project import read_addon, release_path
 from PIL import Image, ImageDraw
 import io
 from joint_gallery import render,font,out
 from copy import deepcopy
-d=extract('Joint-v2.8.1')['RP']
+d=read_addon(release_path(True))['RP']
 def load(k):
     tex=d['entity/'+k+'.entity.json']['minecraft:client_entity']['description']['textures']['default']
     return deepcopy(d['models/entity/'+k+'.geo.json']),Image.open(io.BytesIO(d[tex+'.png'])).convert('RGBA')

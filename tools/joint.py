@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw
 from project import (ROOT, SCRIPTS, DIST, CACHE, VERSIONS, archive, release_path,
                      templates, surface_variant)
 import joint_models as j
-import cic,hull_scale,air_scale,tender
+import cic,hull_scale,air_scale,tender,horizon
 from joint_models import m,a,NAMES,SEA,AIR,ROAD,SPECS,b,bone
 from joint_gallery import gallery
 def js(d):return json.dumps(d,ensure_ascii=False,separators=(',',':')).encode()
@@ -330,6 +330,7 @@ def combine(dive):
     hull_scale.enlarge(bp,rp)
     air_scale.enlarge(bp,rp)
     tender.install(bp,rp)
+    horizon.install(bp,rp)
     DIST.mkdir(exist_ok=True)
     target=release_path(dive)
     target.write_bytes(archive({'Joint_'+t+'.mcpack':archive({k:js(val) if k.endswith('.json') else val for k,val in d.items()}) for t,d in packs.items()}))

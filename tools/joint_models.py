@@ -26,7 +26,7 @@ SEA.append('asazuki')
 AIR.append('mh225')
 NAMES.update(asazuki=('巡視船 あさづき PLH35','JCG Asazuki PLH 35'),
              mh225=('海上保安庁 MH225 スーパーピューマ','JCG MH225 Super Puma'))
-SPECS.update(asazuki=(5.132,37,4.22,2.33),mh225=(.514,13,1.496,1.88))
+SPECS.update(asazuki=(6.355,37,4.22,2.33),mh225=(.514,13,1.496,1.88))
 
 def paint():
     a.textures()

@@ -18,7 +18,7 @@ def gallery(refresh=False):
     CACHE.mkdir(exist_ok=True,parents=True)
     im=Image.new('RGB',(2000,1964),'#0c1d2a')
     d=ImageDraw.Draw(im)
-    d.text((39,34),'SHIRANAMI    /    JOINT     2.8',font=font(40),fill='#f3fafc')
+    d.text((39,34),'SHIRANAMI    /    JOINT     2.9',font=font(40),fill='#f3fafc')
     d.text((1946,46),'新規・改修モデル   •   18',font=font(24),anchor='rt',fill='#81e3dc')
     sheets,skin=aviation.build()
     for k in ('p1','sh60k','f22'):

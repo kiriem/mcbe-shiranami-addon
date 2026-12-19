@@ -18,6 +18,7 @@ const plans = {
         level(x,z) {
             if (z>=17.08 && z<=26.54 && Math.abs(x)<1.99) return 2.38;
             if (z>=10.69 && z<=16.34 && Math.abs(x)<2.09) return 5.273;
+            if (Math.abs(x)<.368 && Math.abs(z)<.313) return 6.326;
             if (z>=-1.86 && z<=1.86 && Math.abs(x)<2.1) return 5.926;
             if (z>=-2.62 && z<6.46 && Math.abs(x)<1.96) return 4.782;
             if (z>=-3.09 && z<8.21 && Math.abs(x)<2.1) return 3.572;
@@ -394,6 +395,33 @@ system.runInterval(()=>{
 },1);
 
 export function currentDeck(player) { return walkers.get(player.id)?.ship; }
+
+// Use the same stations as the walking surface. Most ship origins sit under
+// the bridge, well forward of midships and off centre on Izumo.
+export function berthView(ship) {
+    const plan=plans[ship.typeId],base=frame(ship),rows=plan.stations;
+    const [bow,stern]=ship.typeId==="realship:kuroshio"?[-10.5,15.7]:[rows[0][0],rows[rows.length-1][0]];
+    const center=base.world(plan.center??0,.36,(bow+stern)/2);
+    center.y+=Math.max(10,6+(stern-bow)*base.sz*1.04);
+    return {location:center,rotation:{x:89.9,y:ship.getRotation().y}};
+}
+
+export function returnToBridge(player,ship) {
+    if (!ship.isValid() || !plans[ship.typeId] || player.dimension.id!==ship.dimension.id ||
+        player.isFlying || player.isGliding || player.getComponent("minecraft:riding")?.entityRidingOn ||
+        player.getComponent("minecraft:health")?.currentValue<=0 ||
+        String(player.getGameMode()).toLowerCase()==="spectator" || !stopped(ship)) return false;
+    const deck=currentDeck(player);
+    if (deck && deck.id!==ship.id) return false;
+    // Keep the CIC or deck floor if Bedrock refuses the seat.
+    const yaw=ship.getRotation().y;
+    if (!ship.getComponent("minecraft:rideable").addRider(player)) return false;
+    leave(player.id);
+    lastRide.set(player.id,ship);
+    player.setRotation({x:0,y:yaw});
+    return true;
+}
+
 export function visit(player,ship,where="deck") {
     if (player.isFlying || player.isGliding || !stopped(ship) || player.getComponent("minecraft:riding")?.entityRidingOn) return false;
     let plan={...plans[ship.typeId]};
