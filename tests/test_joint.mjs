@@ -349,7 +349,7 @@ for (const h of [atago,ship]) {
     sub.getComponent=()=>({controllingSeat:0,getRiders:()=>[rider]});
     runInNewContext(files["sailing.js"].replace(/^import .*$/gm,""),{
         system:{runInterval:fn=>tick=fn,currentTick:0},world:{getAllPlayers:()=>[rider]},
-        issueLights:()=>"",issueHorn:()=>"",berthGuide:modules.berthGuide,console:{warn:t=>assert.fail(t)}
+        issueLights:()=>"",issueHorn:()=>"",berthGuide:modules.berthGuide,berthAxis:modules.berthAxis,console:{warn:t=>assert.fail(t)}
     });
     const speeds=[];
     function run(n) {
@@ -407,7 +407,8 @@ for (const h of [atago,ship]) {
 // from interiors. A cancelled or stale form must never take over another ship.
 {
     const up="視点切替  /  上から見る",back="視点切替  /  通常視点に戻す",bridge="艦橋に戻る";
-    const align="船首のずれを0°にする";
+    const align="船首のずれを0°にする",unlock="船首の固定を解除";
+    p.getRotation=()=>({...p.facing});
     let camera,clears=0,paused;
     p.camera={
         clear(){camera=undefined;clears++;},
@@ -483,8 +484,10 @@ for (const h of [atago,ship]) {
             const motion=yaw===0?0:yaw<0?-.12:.12;
             h.v={x:-Math.sin(angle)*motion,y:.015,z:Math.cos(angle)*motion};
             await choose(align);
-            assert.equal(h.getRotation().y,target);
-            assert.equal(p.facing.y,target);
+            assert.ok((h.getRotation().y-target)%360===0);
+            assert.ok((p.facing.y-target)%360===0);
+            assert.equal(modules.berthAxis(p,h).yaw,target);
+            assert.equal(modules.berthAxis(p,{id:"other"}),undefined);
             assert.equal(p.mount,h);
             assert.deepEqual(h.location,before);
             assert.ok(Math.abs(h.v.x+Math.sin(target*Math.PI/180)*motion)<1e-9);
@@ -492,9 +495,27 @@ for (const h of [atago,ship]) {
             assert.equal(h.v.y,.015);
             assert.ok(modules.berthGuide(p,h).includes("§a"+label[0]+"向き  0.0°"));
             h.clearVelocity();
-            step();
-            assert.equal(camera.rotation.y,180);
-            assert.equal(h.getRotation().y,target);
+            // A late rider update can rotate the hull again after the form closes.
+            // Reproduce both a small kick and repeated sub-display-resolution drift.
+            const still={...h.location};
+            for(const error of [.43,-.19,.003]) {
+                const yaw=target+error;
+                h.setRotation({x:3,y:yaw< -180?yaw+360:yaw});
+                p.setRotation({x:-17,y:target-error});
+                step();
+                assert.equal(h.getRotation().y,target,k+" drifted after alignment");
+                assert.equal(p.facing.y,target);
+                assert.equal(h.getRotation().x,3);
+                assert.equal(p.facing.x,-17);
+                assert.deepEqual(h.location,still);
+                assert.equal(camera.rotation.y,180);
+                assert.deepEqual(camera.location,modules.berthView(h).location);
+            }
+            assert.ok(modules.berthGuide(p,h).includes("固定中"));
+            await choose(unlock);
+            assert.ok(!buttons.includes(align));
+            assert.ok(!modules.berthGuide(p,h).includes("固定中"));
+            assert.equal(modules.berthAxis(p,h),undefined);
         }
         h.v.x=0;
         if (k==="kuroshio") assert.equal(modules.berthGuide(p,h).includes("深度"),!process.argv.includes("--surface"));
@@ -504,22 +525,28 @@ for (const h of [atago,ship]) {
         if (k==="kuroshio") {
             if (process.argv.includes("--surface")) assert.ok(!buttons.some(b=>b.includes("潜望鏡")));
             else {
+                await choose(align);
                 await choose("潜望鏡  /  海面を見る");step(2);
                 assert.equal(camera.rotation.x,0);
                 assert.equal(modules.berthGuide(p,h),"");
+                assert.equal(modules.berthAxis(p,h),undefined);
                 await choose(up);step();assert.equal(camera.rotation.x,90);
                 assert.equal(camera.rotation.y,180);
             }
         }
         if (k!=="tender") {
+            await choose(align);
             await choose(bridge);
             assert.equal(camera,undefined);
+            assert.equal(modules.berthAxis(p,h),undefined);
             assert.equal(p.mount,h);
             await choose(up);step();
         }
         assert.ok(camera);
+        await choose(align);
         p.mount=undefined;step(4);
         assert.equal(camera,undefined);
+        assert.equal(modules.berthAxis(p,h),undefined);
         assert.equal(currentDeck(p),h);
         p.location={x:0,y:75,z:1200};step();
     }
@@ -538,7 +565,7 @@ for (const h of [atago,ship]) {
     await choose(bridge);step();assert.equal(p.mount,h);
     await choose(up);step();
     // An open form is not permission to steer from another seat or after
-    // dismount. A fresh press should only affect the current heading once.
+    // dismount. A live lock must also end on loss of the helm.
     h.setRotation({x:0,y:16});
     ActionFormData.prototype.show=function(){
         const selection=buttons.indexOf(align);
@@ -557,9 +584,28 @@ for (const h of [atago,ship]) {
     ride.controllingSeat=0;
     await choose(align);step();
     assert.equal(h.getRotation().y,0);
+    const steady=h.getRotation(),look=p.facing;
+    step(120);
+    assert.equal(h.getRotation(),steady);
+    assert.equal(p.facing,look);
+    h.setRotation({x:0,y:-.27});
+    step();
+    assert.equal(h.getRotation().y,0);
+    ride.controllingSeat=1;
     h.setRotation({x:0,y:12});step(3);
     assert.equal(h.getRotation().y,12);
+    ride.controllingSeat=0;
+    step();assert.equal(h.getRotation().y,12);
+    await choose(align);
+    assert.equal(h.getRotation().y,0);
+    await choose(back);
+    h.setRotation({x:0,y:22});step();
+    assert.equal(h.getRotation().y,22);
+    await choose(up);step();
+    assert.equal(h.getRotation().y,22);
+    await choose(align);
     p.mount=hulls[1];step();assert.equal(camera,undefined);
+    assert.equal(modules.berthAxis(p,h),undefined);
     ActionFormData.prototype.show=function(){
         const selection=buttons.indexOf(up);
         return new Promise(resolve=>{paused=()=>resolve({selection});});
@@ -569,5 +615,5 @@ for (const h of [atago,ship]) {
     paused();await new Promise(resolve=>setImmediate(resolve));
     step();assert.equal(camera,undefined);
     ActionFormData.prototype.show=originalShow;
-    console.log("Bridge, interiors, 10 north-up views x "+headings.length+" headings, alignment, scope, stale form and dismount OK");
+    console.log("Bridge, interiors, 10 north-up views x "+headings.length+" headings, yaw drift, lock, release, scope, stale form and dismount OK");
 }

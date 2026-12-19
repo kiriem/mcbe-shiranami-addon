@@ -1,5 +1,5 @@
 import "./horizon.js";
-import { berthGuide } from "./joint.js";
+import { berthAxis, berthGuide } from "./joint.js";
 import "./raptor.js";
 import "./deck.js";
 import { issueLights } from "./lights.js";
@@ -81,7 +81,12 @@ function drive(ship,limit) {
     const length=Math.hypot(view.x,vertical,view.z);
     if (length>.0001) {
         const thrust=speed/length;
-        ship.applyImpulse({x:view.x*thrust-x,y:diveAxis?vertical*thrust-y:0,z:view.z*thrust-z});
+        // The client's look vector can still reflect the previous yaw. Use the
+        // held heading for horizontal thrust without changing the dive angle.
+        const axis=berthAxis(pilot,ship);
+        const horizontal=axis ? Math.hypot(view.x,view.z)*thrust : 0;
+        ship.applyImpulse({x:(axis?axis.x*horizontal:view.x*thrust)-x,
+            y:diveAxis?vertical*thrust-y:0,z:(axis?axis.z*horizontal:view.z*thrust)-z});
     }
     return limit;
 }

@@ -6,8 +6,8 @@
 # Only ship the two current Bedrock editions
 *.mcpack
 *.mcaddon
-!/dist/Realship-Joint-v2.9.5.mcaddon
-!/dist/Realship-Joint-Surface-v2.9.4.mcaddon
+!/dist/Realship-Joint-v2.9.7.mcaddon
+!/dist/Realship-Joint-Surface-v2.9.6.mcaddon
 
 # Python, editors and local configuration
 __pycache__/

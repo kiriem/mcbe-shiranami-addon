@@ -52,6 +52,8 @@ python3 tests/test_joint.py
 
 [甲板の形状](../src/scripts/deck.js) から船体の中央とカメラの高さを求め、[運用端末](../src/scripts/joint.js) で上空視点と潜望鏡を切り替えます。[Camera の 1.x API](https://learn.microsoft.com/ja-jp/minecraft/creator/priorscriptapi/minecraft/server-1xx/camera?view=minecraft-bedrock-stable) を使い、下船・乗り換え時に解除します。[自由カメラでの入力](https://learn.microsoft.com/en-us/minecraft/creator/documents/cameracommandintroduction?view=minecraft-bedrock-stable) は操船に使います。
 
+船首の固定中は、上空視点を開いた操舵者と船の組み合わせごとに方角を記録します。毎ティック、カメラの中心を求める前に操舵者と船体の水平角を確認し、ずれた場合だけ補正します。[操船処理](../src/scripts/sailing.js) は固定した方角に前進させ、潜水艦の上下方向には従来どおり視線の傾きを使います。[運用端末のテスト](../tests/test_joint.mjs) では補正後に角度をずらし、方角の復元と解除を検証します。
+
 [horizon.py](../tools/horizon.py) は完成した9隻の外板や艦橋を使って遠景用モデルを生成し、[描画コントローラー](https://learn.microsoft.com/en-us/minecraft/creator/documents/animations/animationrendercontroller?view=minecraft-bedrock-stable) で船ごとの形状とテクスチャを選びます。[horizon.js](../src/scripts/horizon.js) は船の位置と向きを記録し、プレイヤーの近くに置いた一時的なエンティティから [座標を変換](https://wiki.bedrock.dev/entities/coordinate-space-conversion) して元の位置に描画します。停船中の艦を記憶するのは範囲内にいる間だけです。ワールド内のブロックや [描画・シミュレーション距離](https://learn.microsoft.com/en-us/minecraft/creator/documents/simulationrenderdistanceguide?view=minecraft-bedrock-stable) の設定は変更しません。
 
 [模擬テスト](../tests/test_harbor.mjs) は配布ファイル内の座標式、方位、距離の切替、艦の消滅、表示の後始末、光の発生位置を検証します。Molang の座標式は JavaScript で評価しています。PE のレンダラーでの表示は実機で確認してください。
@@ -81,6 +83,7 @@ python3 tools/preview_cic.py
 
 - 旧版を使っているワールドはコピーして更新し、BP と RP の版、設置済みの乗り物の外観を確認します。
 - スマートフォンで操舵、下船、甲板歩行、ヘリの着艦と再搭乗を試します。
-- 「あさづき」の一人称で水平線を確認し、上空視点で桟橋へ寄せます。旋回しても北が上、東が右で、ブロックの目地が傾かないことを確認します。停船中と惰性航行中に「船首のずれを0°にする」を押し、緑の 0.0° が表示され、次の操舵で自由に曲がれることを確認します。「いずも」では船尾の見切れと、下船後に通常視点へ戻ることを確認します。
+- 「あさづき」の一人称で水平線を確認し、上空視点で桟橋へ寄せます。旋回しても北が上、東が右で、ブロックの目地が傾かないことを確認します。「いずも」では船尾の見切れと、下船後に通常視点へ戻ることを確認します。
+- 停船中と惰性航行中に「船首のずれを0°にする」を押し、指を離して数秒待ちます。「0.0°　固定中」が続き、前進しても船首と船尾が桟橋と平行に保たれることを確認します。「船首の固定を解除」、通常視点への切替、下船後の再搭乗をそれぞれ試し、再び旋回できることを確認します。
 - 停船中の艦から約40、80、120、160ブロック離れてから戻り、表示の抜けや重複を確認します。
 - 両版で動作を比べ、複数の乗り物が近くにあるときの描画負荷やエンジン音を確認します。

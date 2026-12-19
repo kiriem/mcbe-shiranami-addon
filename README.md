@@ -31,7 +31,7 @@
 
 上空から見ると、白い船体は海に浮かぶ小さな目印。緑の甲板に描かれた **H** を探しましょう。ゆっくり降りてヘリを固定したら、端末で **「艦橋に戻る」** を選んで帰港します。
 
-桟橋が近づいたら **「上から見る」** に切り替えましょう。画面の上はいつも北。桟橋に沿って船首を向けたら、端末の **「船首のずれを0°にする」** で最後の数度をぴたりと揃えられます。
+桟橋が近づいたら **「上から見る」** に切り替えましょう。画面の上はいつも北。端末で **「船首のずれを0°にする」** を押すと、船首が最も近い東西南北の方角に揃い、その向きを保ちます。桟橋と平行に進みながら、船尾まできれいに収まる位置を探しましょう。
 
 [ヘリの離着艦](docs/guide.md#helicopter) · [甲板を歩く](docs/guide.md#deck) · [搭載艇に乗る](docs/guide.md#tender)
 
@@ -65,8 +65,8 @@
 
 | ダウンロード | 統合版のバージョン |
 | --- | --- |
-| **[潜航版 v2.9.5](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.9.5.mcaddon)** | 1.21.130 以上 |
-| **[水上版 v2.9.4](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.9.4.mcaddon)** | 1.21.110 以上 |
+| **[潜航版 v2.9.7](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-v2.9.7.mcaddon)** | 1.21.130 以上 |
+| **[水上版 v2.9.6](https://github.com/kiriem/mcbe-shiranami-addon/raw/refs/heads/main/dist/Realship-Joint-Surface-v2.9.6.mcaddon)** | 1.21.110 以上 |
 
 ### 最初の一隻を出す
 

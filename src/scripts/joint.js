@@ -27,7 +27,7 @@ function setView(p,e,mode) {
     clearView(p);
     if (mode) views.set(p.id,{id:e.id,mode});
 }
-// Share the rounding rule between the guide and the one-touch correction,
+// Share the rounding rule between the guide and the initial heading lock,
 // including exactly diagonal approaches and the wrap at north.
 const axes=[
     {direction:"北",yaw:-180,x:0,z:-1}, {direction:"東",yaw:-90,x:1,z:0},
@@ -42,20 +42,34 @@ function atHelm(p,ship) {
     const ride=ship.getComponent("minecraft:rideable");
     return ride.getRiders()[ride.controllingSeat]?.id===p.id;
 }
-function alignBow(p,ship,view) {
+function holdBow(p,ship,axis) {
+    // Steering can copy the rider's yaw back to the hull after the form closes.
+    // Correct only drift, preserving both pitches. North can be +180 or -180.
+    for (const entity of [p,ship]) {
+        const {x,y}=entity.getRotation();
+        if ((y-axis.yaw)%360!==0) entity.setRotation({x,y:axis.yaw});
+    }
+}
+function setBowLock(p,ship,view,enabled) {
     if (views.get(p.id)!==view || view.mode!=="top" || riding(p)?.id!==ship.id ||
         playerUnsafe(p) || !atHelm(p,ship)) return;
+    if (!enabled) {
+        delete view.axis;
+        tell(p,"船首の固定を解除しました");
+        return;
+    }
     const {axis}=nearestAxis(ship);
     const v=ship.getVelocity();
-    // Native steering follows the rider. Turn both once without teleporting,
-    // locking controls or changing the submarine's pitch and vertical motion.
-    p.setRotation({x:p.getRotation().x,y:axis.yaw});
-    ship.setRotation({x:ship.getRotation().x,y:axis.yaw});
-    // Coasting normally retains the old travel direction. Line it up as well
-    // so the hull does not keep drifting diagonally towards the pier.
+    holdBow(p,ship,axis);
+    view.axis=axis;
+    // Redirect existing momentum once. Holding the heading adds no thrust.
     const along=Math.sign(v.x*axis.x+v.z*axis.z)*Math.hypot(v.x,v.z);
     if (v.x || v.z) ship.applyImpulse({x:axis.x*along-v.x,y:0,z:axis.z*along-v.z});
-    tell(p,"船首を"+axis.direction+"に揃えました");
+    tell(p,"船首を"+axis.direction+"に固定しました");
+}
+export function berthAxis(p,ship) {
+    const view=views.get(p.id);
+    return view?.id===ship.id ? view.axis : undefined;
 }
 export function berthGuide(p,ship) {
     const view=views.get(p.id);
@@ -64,7 +78,7 @@ export function berthGuide(p,ship) {
     const angle=Math.abs(delta).toFixed(1);
     const alignment=angle==="0.0" ? "§a"+direction+"向き  0.0°" :
         "§f"+direction+"まで"+(delta>0?"右":"左")+" "+angle+"°";
-    return "§b北↑  "+alignment+(view.depth===undefined?"":"  §f深度 "+view.depth+" b");
+    return "§b北↑  "+alignment+(view.axis?"  §e固定中":"")+(view.depth===undefined?"":"  §f深度 "+view.depth+" b");
 }
 function bridge(p,e) {
     const here=riding(p);
@@ -101,8 +115,10 @@ async function panel(p) {
         const here=riding(p),pilot=here?.id===e.id;
         const view=views.get(p.id),mode=view?.id===e.id?view.mode:undefined;
         if (boats[k] && pilot) {
-            if (mode==="top" && atHelm(p,e))
-                button("船首のずれを0°にする",()=>alignBow(p,e,view));
+            if (mode==="top" && atHelm(p,e)) {
+                const lock=!view.axis;
+                button(lock?"船首のずれを0°にする":"船首の固定を解除",()=>setBowLock(p,e,view,lock));
+            }
             button(mode==="top"?"視点切替  /  通常視点に戻す":"視点切替  /  上から見る",()=>
                 setView(p,e,mode==="top"?undefined:"top"));
             if (k!=="tender") button("艦橋に戻る",()=>bridge(p,e));
@@ -156,7 +172,9 @@ async function panel(p) {
     }
     button(p.getDynamicProperty("realship:quiet")?"エンジン音をオン":"エンジン音をオフ",()=>p.setDynamicProperty("realship:quiet",!p.getDynamicProperty("realship:quiet")));
     button(p.getDynamicProperty("realship:low")?"通常エフェクトに戻す":"軽量表示に切替",()=>p.setDynamicProperty("realship:low",!p.getDynamicProperty("realship:low")));
-    const hint=boats[k]&&riding(p)?"上空視点は北が上です。ブロックに沿うまでの角度を表示します。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。";
+    const axis=boats[k] && berthAxis(p,e);
+    const hint=axis?"船首を"+axis.direction+"に固定中。旋回するときは固定を解除してください。":
+        boats[k]&&riding(p)?"上空視点は北が上です。0°に揃えると船首の向きを固定します。":"停船中の甲板では、しゃがみを1秒続けると操縦席へ。";
     form.body((e?e.typeId+"   /   "+Math.round(speed(e))+" b/s":"乗り物に近づくか搭乗してください")+"\n"+(k==="tender"?"母艦中央の舷側で停止すると回収できます。":boats[k]&&p.isFlying?"飛行を解除してから甲板メニューを開いてください。":hint));
     const result=await form.show(p);
     if (result.canceled) return;
@@ -276,6 +294,11 @@ system.runInterval(()=>{
         let s=sessions.get(p.id);
         const view=views.get(p.id);
         if (view && (view.id!==e?.id || !e?.isValid() || e.dimension.id!==p.dimension.id || playerUnsafe(p))) clearView(p);
+        else if (view?.axis) {
+            // Correct before computing the camera centre from the hull rotation.
+            if (atHelm(p,e)) holdBow(p,e,view.axis);
+            else delete view.axis;
+        }
         if (s && s.id!==e?.id) silence(p,s);
         if (!recognized(e)) {
             if (t%6===0 && !p.getDynamicProperty("realship:low")) {

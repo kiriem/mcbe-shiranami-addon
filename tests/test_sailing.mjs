@@ -13,8 +13,9 @@ for (const edition of ["Fleet", "Surface"]) {
     const system = {runInterval(fn,n) {assert.equal(n,1); this.tick=fn;}};
     let players = [];
     const world = {getAllPlayers: () => players};
-    let guide="";
-    runInNewContext(source.replace(/^import .*$/gm,''),{system,world,issueHorn:()=>"",issueLights:()=>"",berthGuide:()=>guide});
+    let guide="",axis;
+    runInNewContext(source.replace(/^import .*$/gm,''),{system,world,issueHorn:()=>"",issueLights:()=>"",
+        berthGuide:()=>guide,berthAxis:()=>axis});
     function rider(ship, id) {
         const messages=[];
         const player={id,messages,onScreenDisplay:{setActionBar:v=>messages.push(v)},
@@ -100,5 +101,21 @@ for (const edition of ["Fleet", "Surface"]) {
     players=[];
     system.tick();
     assert.equal(ships[2].calls,savedCalls);
+    // A stale diagonal look vector must not steer a locked hull off the pier.
+    // Pitch still controls depth, and unlocking restores the original steering.
+    for (const type of ["asazuki","kuroshio"]) {
+        const h=craft(type),pilot=rider(h,"helm");
+        players=[pilot];
+        axis={x:-1,z:0};
+        system.tick();
+        assert.ok(h.v.x<0);
+        assert.equal(h.v.z,0);
+        if (type==="kuroshio" && edition==="Fleet")
+            assert.ok(Math.abs(h.v.y/h.v.x-.75)<1e-9);
+        else assert.equal(h.v.y,0);
+        axis=undefined;
+        system.tick();
+        assert.ok(h.v.x>0 && h.v.z>0);
+    }
     console.log(edition,"full throttle, simulated blocks/s",expected,"partial input, coast, seats and aircraft OK");
 }
